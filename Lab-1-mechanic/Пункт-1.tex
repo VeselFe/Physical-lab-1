@@ -1,0 +1,96 @@
+\section{Вывод уравнений вдоль характеристик и инвариантов Римана}
+
+	Одномерное нестационарное течение слабосжимаемой жидкости в упругой трубе описывается гиперболической системой уравнений в частных производных:
+	\begin{equation}
+		\begin{cases}
+			\dfrac{\partial P}{\partial t} + \rho c^2 \dfrac{\partial V}{\partial x} = 0, \\[10pt]
+			\dfrac{\partial V}{\partial t} + \dfrac{1}{\rho} \dfrac{\partial P}{\partial x} + \dfrac{\lambda}{2D} V|V| = 0,
+		\end{cases}
+		\label{eq:waterhammer_pde}
+	\end{equation}
+	где $P(x,t)$ --- давление, $V(x,t)$ --- средняя по сечению скорость потока, $\rho$ --- плотность жидкости, $\lambda$ --- коэффициент гидравлического трения Дарси, $D$ --- внутренний диаметр трубы, $c$ --- скорость распространения ударной волны:
+	\begin{equation}
+		c = \sqrt{\frac{K/\rho}{1 + \dfrac{K D}{E e}}}.
+	\end{equation}
+	
+	Для приведения системы \eqref{eq:waterhammer_pde} к характеристической форме умножим второе уравнение на множитель $\pm \rho c$ и сложим с первым:
+	\begin{equation}
+		\left(\frac{\partial P}{\partial t} \pm \rho c \frac{\partial V}{\partial t}\right) + \left(\rho c^2 \frac{\partial V}{\partial x} \pm c \frac{\partial P}{\partial x}\right) \pm \frac{\rho c \lambda}{2D} V|V| = 0.
+	\end{equation}
+	Группируя слагаемые при производных давления и скорости, получим:
+	\begin{equation}
+		\left(\frac{\partial P}{\partial t} \pm c \frac{\partial P}{\partial x}\right) \pm \rho c \left(\frac{\partial V}{\partial t} \pm c \frac{\partial V}{\partial x}\right) = \mp \frac{\rho c \lambda}{2D} V|V|.
+		\label{eq:char_grouped}
+	\end{equation}
+	
+	Вспомним определение полной производной функции $f(x(t), t)$ вдоль кривой $x = x(t)$ на фазовой плоскости $(x, t)$:
+	\begin{equation}
+		\frac{df}{dt} = \frac{\partial f}{\partial t} + \frac{dx}{dt}\frac{\partial f}{\partial x}.
+	\end{equation}
+	Сравнивая это выражение с операторами в скобках уравнения \eqref{eq:char_grouped}, выделяем два семейства наклонных линий --- \textbf{характеристик}:
+	\begin{itemize}
+		\item прямая характеристика $C_+$, вдоль которой волна распространяется в положительном направлении оси $x$:
+		\begin{equation}
+			\frac{dx}{dt} = +c;
+		\end{equation}
+		\item обратная характеристика $C_-$, вдоль которой волна распространяется в отрицательном направлении оси $x$:
+		\begin{equation}
+			\frac{dx}{dt} = -c.
+		\end{equation}
+	\end{itemize}
+	
+	Вдоль этих линий система уравнений в частных производных \eqref{eq:waterhammer_pde} сводится к системе обыкновенных дифференциальных уравнений вдоль характеристик:
+	\begin{equation}
+		\begin{cases}
+			\dfrac{d}{dt}\left(P + \rho c V\right) = -\dfrac{\rho c \lambda}{2D} V|V| & \text{вдоль } C_+: \quad \dfrac{dx}{dt} = +c, \\[10pt]
+			\dfrac{d}{dt}\left(P - \rho c V\right) = +\dfrac{\rho c \lambda}{2D} V|V| & \text{вдоль } C_-: \quad \dfrac{dx}{dt} = -c.
+		\end{cases}
+		\label{eq:char_ode}
+	\end{equation}
+	
+	В отсутствие гидравлического трения ($\lambda = 0$) правые части системы \eqref{eq:char_ode} обращаются в нуль, и комбинации искомых функций
+	\begin{equation}
+		J_+ = P + \rho c V = \mathrm{const}, \qquad J_- = P - \rho c V = \mathrm{const}
+	\end{equation}
+	строго сохраняются вдоль характеристик $C_+$ и $C_-$ соответственно и представляют собой \textbf{инварианты Римана}.
+	
+	\subsection{Численная схема метода характеристик на сетке $\Delta x = c\,\Delta t$}
+	
+	Введём равномерную пространственно-временную сетку $x_i = i\,\Delta x$ ($i = 0, 1, \dots, N$, $\Delta x = L/N$) и $t_n = n\,\Delta t$ ($n = 0, 1, 2, \dots$), выбрав шаг по времени из условия единичного числа Куранта ($\mathrm{Cu} = c\Delta t / \Delta x = 1$):
+	\begin{equation}
+		\Delta t = \frac{\Delta x}{c}.
+	\end{equation}
+	При таком выборе шагов характеристика $C_+$, выпущенная из узла $(x_{i-1}, t_n)$, и характеристика $C_-$, выпущенная из узла $(x_{i+1}, t_n)$, приходят точно в узел $(x_i, t_{n+1})$ без необходимости пространственной интерполяции.
+	
+	Интегрируя уравнения \eqref{eq:char_ode} вдоль характеристик на шаге $\Delta t$ (с явной аппроксимацией диссипативного члена в основаниях характеристик), получаем дискретные соотношения:
+	\begin{equation}
+		\begin{cases}
+			P_i^{n+1} + \rho c V_i^{n+1} = C_P, \\
+			P_i^{n+1} - \rho c V_i^{n+1} = C_M,
+		\end{cases}
+		\label{eq:moc_discrete}
+	\end{equation}
+	где величины $C_P$ и $C_M$ полностью определяются значениями с предыдущего временного слоя $t_n$:
+	\begin{align}
+		C_P &= P_{i-1}^n + \rho c V_{i-1}^n - \frac{\rho c \lambda \Delta t}{2D} V_{i-1}^n |V_{i-1}^n|, \\
+		C_M &= P_{i+1}^n - \rho c V_{i+1}^n + \frac{\rho c \lambda \Delta t}{2D} V_{i+1}^n |V_{i+1}^n|.
+	\end{align}
+	
+	\paragraph{Внутренние узлы ($1 \le i \le N-1$).}
+	Решая линейную систему \eqref{eq:moc_discrete}, находим давление и скорость на новом временном слое:
+	\begin{equation}
+		P_i^{n+1} = \frac{C_P + C_M}{2}, \qquad V_i^{n+1} = \frac{C_P - C_M}{2\rho c}.
+	\end{equation}
+	
+	\paragraph{Левая граница ($i = 0$, напорный резервуар).}
+	На левом конце трубы задано постоянное давление $P_0^{n+1} = P_0$, а из области течения приходит характеристика $C_-$ из узла $i = 1$:
+	\begin{equation}
+		P_0^{n+1} = P_0, \qquad V_0^{n+1} = \frac{P_0 - C_M}{\rho c}.
+	\end{equation}
+	
+	\paragraph{Правая граница ($i = N$, кран / воздушный колпак).}
+	На правом конце трубы из области течения приходит характеристика $C_+$ из узла $i = N-1$, связывающая давление и скорость соотношением:
+	\begin{equation}
+		V_N^{n+1} = \frac{C_P - P_N^{n+1}}{\rho c}.
+	\end{equation}
+	Совместно с нелинейным граничным условием на кране (и уравнением адиабатического сжатия газа при наличии воздушного колпака) данное соотношение образует нелинейное уравнение относительно $P_N^{n+1}$, которое на каждом шаге по времени решается методом Ньютона.

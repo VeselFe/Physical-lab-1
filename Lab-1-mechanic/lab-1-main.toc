@@ -1,0 +1,19 @@
+\babel@toc {russian}{}\relax 
+\contentsline {section}{Задание}{2}{}%
+\contentsline {section}{\numberline {1}Вывод уравнений вдоль характеристик и инвариантов Римана}{3}{}%
+\contentsline {subsection}{\numberline {1.1}Численная схема метода характеристик на сетке $\Delta x = c\,\Delta t$}{4}{}%
+\contentsline {paragraph}{Внутренние узлы ($1 \le i \le N-1$).}{4}{}%
+\contentsline {paragraph}{Левая граница ($i = 0$, напорный резервуар).}{4}{}%
+\contentsline {paragraph}{Правая граница ($i = N$, кран / воздушный колпак).}{4}{}%
+\contentsline {section}{\numberline {2}Сравнительные конечно-разностные схемы: \newline Лакса"=Фридрихса и Мак"=Кормака}{5}{}%
+\contentsline {subsection}{\numberline {2.1}Схема Лакса--Фридрихса (первый порядок точности)}{5}{}%
+\contentsline {subsection}{\numberline {2.2}Схема Мак-Кормака (второй порядок точности)}{5}{}%
+\contentsline {subsection}{\numberline {2.3}Граничные условия для разностных схем}{6}{}%
+\contentsline {section}{\numberline {3}Нелинейные граничные условия на кране и в воздушном колпаке}{7}{}%
+\contentsline {subsection}{\numberline {3.1}Граничное условие на шаровом кране без колпака}{7}{}%
+\contentsline {subsection}{\numberline {3.2}Узел с воздушным колпаком перед краном}{7}{}%
+\contentsline {section}{\numberline {4}Расчёт составного трубопровода из разнородных материалов}{9}{}%
+\contentsline {subsection}{\numberline {4.1}Невозможность соблюдения единичного числа Куранта и интерполяция на характеристиках}{9}{}%
+\contentsline {subsection}{\numberline {4.2}Влияние степени интерполяции и шага сетки на численное размывание}{9}{}%
+\contentsline {section}{\numberline {5}Зависимость от начального приближения и наличие локальных минимумов}{11}{}%
+\contentsline {section}{Вывод}{12}{}%

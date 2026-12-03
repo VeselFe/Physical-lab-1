@@ -1,0 +1,61 @@
+\section{Сравнительные конечно-разностные схемы: \newline Лакса"=Фридрихса и Мак"=Кормака}
+
+	Для сравнительного анализа численной диффузии и дисперсии перепишем систему уравнений гидроудара \eqref{eq:waterhammer_pde} в консервативной векторной форме:
+	\begin{equation}
+		\frac{\partial \mathbf{U}}{\partial t} + \frac{\partial \mathbf{F}(\mathbf{U})}{\partial x} = \mathbf{S}(\mathbf{U}),
+		\label{eq:conservation_form}
+	\end{equation}
+	где вектор состояния $\mathbf{U}$, вектор потоков $\mathbf{F}(\mathbf{U})$ и вектор источниковых членов $\mathbf{S}(\mathbf{U})$ имеют вид:
+	\begin{equation}
+		\mathbf{U} = \begin{pmatrix} P \\ V \end{pmatrix}, \qquad
+		\mathbf{F}(\mathbf{U}) = \begin{pmatrix} \rho c^2 V \\ \dfrac{1}{\rho} P \end{pmatrix}, \qquad
+		\mathbf{S}(\mathbf{U}) = \begin{pmatrix} 0 \\ -\dfrac{\lambda}{2D} V|V| \end{pmatrix}.
+	\end{equation}
+	
+	Обе рассматриваемые схемы являются явными и подчиняются условию устойчивости Куранта--Фридрихса--Леви (CFL):
+	\begin{equation}
+		\mathrm{Cu} = \frac{c\,\Delta t}{\Delta x} \le 1.
+	\end{equation}
+	
+	\subsection{Схема Лакса--Фридрихса (первый порядок точности)}
+	
+	В схеме Лакса--Фридрихса производная по времени аппроксимируется разностью вперёд с заменой значения в центральном узле $\mathbf{U}_i^n$ на полусумму значений в соседних узлах $\frac{1}{2}(\mathbf{U}_{i-1}^n + \mathbf{U}_{i+1}^n)$, а производная потока --- центральной разностью:
+	\begin{equation}
+		\mathbf{U}_i^{n+1} = \frac{1}{2}\left(\mathbf{U}_{i-1}^n + \mathbf{U}_{i+1}^n\right) - \frac{\Delta t}{2\Delta x}\left(\mathbf{F}_{i+1}^n - \mathbf{F}_{i-1}^n\right) + \Delta t\,\mathbf{S}_i^n.
+	\end{equation}
+	В покомпонентной записи для внутренних узлов ($1 \le i \le N-1$) расчётные формулы принимают вид:
+	\begin{align}
+		P_i^{n+1} &= \frac{P_{i-1}^n + P_{i+1}^n}{2} - \frac{\mathrm{Cu}}{2}\,\rho c \left(V_{i+1}^n - V_{i-1}^n\right), \\
+		V_i^{n+1} &= \frac{V_{i-1}^n + V_{i+1}^n}{2} - \frac{\mathrm{Cu}}{2\rho c}\left(P_{i+1}^n - P_{i-1}^n\right) - \Delta t\,\frac{\lambda}{2D} V_i^n |V_i^n|.
+	\end{align}
+	
+	Схема имеет первый порядок аппроксимации $O(\Delta t, \Delta x)$ и обладает монотонной сходимостью (не порождает осцилляций на разрывах). Однако при $\mathrm{Cu} < 1$ усреднение по соседним узлам вносит значительную численную диффузию, приводящую к сильному размыванию крутого фронта ударной волны.
+	
+	\subsection{Схема Мак-Кормака (второй порядок точности)}
+	
+	Для достижения второго порядка точности $O(\Delta t^2, \Delta x^2)$ и корректного учёта нелинейного источника трения используется двухшаговая схема Мак-Кормака типа <<предиктор--корректор>>:
+	\begin{align}
+		\tilde{\mathbf{U}}_i &= \mathbf{U}_i^n - \frac{\Delta t}{\Delta x}\left(\mathbf{F}_{i+1}^n - \mathbf{F}_i^n\right) + \Delta t\,\mathbf{S}_i^n \quad \text{(предиктор)}, \\
+		\mathbf{U}_i^{n+1} &= \frac{1}{2}\left[\mathbf{U}_i^n + \tilde{\mathbf{U}}_i - \frac{\Delta t}{\Delta x}\left(\tilde{\mathbf{F}}_i - \tilde{\mathbf{F}}_{i-1}\right) + \Delta t\,\tilde{\mathbf{S}}_i\right] \quad \text{(корректор)}.
+	\end{align}
+	
+	В покомпонентной форме шаг предиктора для внутренних узлов записывается как:
+	\begin{align}
+		\tilde{P}_i &= P_i^n - \mathrm{Cu}\,\rho c\left(V_{i+1}^n - V_i^n\right), \\
+		\tilde{V}_i &= V_i^n - \frac{\mathrm{Cu}}{\rho c}\left(P_{i+1}^n - P_i^n\right) - \Delta t\,\frac{\lambda}{2D} V_i^n |V_i^n|,
+	\end{align}
+	а шаг корректора --- как:
+	\begin{align}
+		P_i^{n+1} &= \frac{1}{2}\left[P_i^n + \tilde{P}_i - \mathrm{Cu}\,\rho c\left(\tilde{V}_i - \tilde{V}_{i-1}\right)\right], \\
+		V_i^{n+1} &= \frac{1}{2}\left[V_i^n + \tilde{V}_i - \frac{\mathrm{Cu}}{\rho c}\left(\tilde{P}_i - \tilde{P}_{i-1}\right) - \Delta t\,\frac{\lambda}{2D} \tilde{V}_i |\tilde{V}_i|\right].
+	\end{align}
+	
+	В предельном случае отсутствия трения ($\lambda = 0$) при $\mathrm{Cu} = 1$ обе схемы (Лакса--Фридрихса и Мак-Кормака) совпадают с методом характеристик и переносят фронт волны без искажений. При $\mathrm{Cu} < 1$ схема Мак-Кормака существенно точнее сохраняет крутизну фронта, но в соответствии с теоремой Годунова проявляет численную дисперсию в виде нефизических осцилляций за фронтом разрыва.
+	
+	\subsection{Граничные условия для разностных схем}
+	
+	Поскольку пространственные шаблоны обеих схем требуют данных по обе стороны от расчётного узла, значения на границах $i = 0$ и $i = N$ вычисляются с помощью характеристических соотношений:
+	\begin{itemize}
+		\item на левой границе ($i = 0$) задаётся $P_0^{n+1} = P_0$, а скорость $V_0^{n+1}$ находится из уравнения вдоль характеристики $C_-$, приходящей из точки $x_* = c\,\Delta t = \mathrm{Cu}\,\Delta x$ (значения в точке $x_*$ на слое $t_n$ находятся линейной интерполяцией между узлами $i = 0$ и $i = 1$);
+		\item на правой границе ($i = N$) используется уравнение вдоль характеристики $C_+$, выпущенной из точки $x_* = L - c\,\Delta t = (N - \mathrm{Cu})\,\Delta x$ (интерполяция между узлами $i = N-1$ и $i = N$), совместно с нелинейным граничным условием на кране и воздушном колпаке.
+	\end{itemize}

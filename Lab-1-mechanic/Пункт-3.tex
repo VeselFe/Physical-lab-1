@@ -1,0 +1,65 @@
+\section{Нелинейные граничные условия на кране и в воздушном колпаке}
+
+	На правом конце трубопровода ($i = N$, $x = L$) из области течения приходит прямая характеристика $C_+$, задающая линейную связь между искомыми давлением $P = P_N^{n+1}$ и скоростью потока $V_N^{n+1}$ на новом временном слое:
+	\begin{equation}
+		V_N^{n+1}(P) = \frac{C_P - P}{\rho c}.
+		\label{eq:right_char_rel}
+	\end{equation}
+	Второе соотношение определяется гидравлической характеристикой шарового крана и наличием воздушного колпака. В общем случае оно нелинейно и на каждом шаге по времени сводится к решению скалярного уравнения $F(P) = 0$ итерационным методом Ньютона:
+	\begin{equation}
+		P^{(k+1)} = P^{(k)} - \frac{F\bigl(P^{(k)}\bigr)}{F'\bigl(P^{(k)}\bigr)}, \qquad P^{(0)} = P_N^n,
+	\end{equation}
+	где итерации продолжаются до выполнения критерия сходимости $\bigl|P^{(k+1)} - P^{(k)}\bigr| < \varepsilon_{\mathrm{tol}}$ (например, $\varepsilon_{\mathrm{tol}} = 10^{-12}\text{ Па}$).
+	
+	\subsection{Граничное условие на шаровом кране без колпака}
+	
+	Зависимость скорости истечения через кран от давления перед ним описывается формулой:
+	\begin{equation}
+		V_{\mathrm{valve}}(P) = \tau(t_{n+1})\,V_0 \sqrt{\frac{\max(0, P - P_{\mathrm{out}})}{\Delta P_0}},
+		\label{eq:valve_law}
+	\end{equation}
+	где $\Delta P_0 = P(L, 0) - P_{\mathrm{out}} > 0$ --- перепад давления на открытом кране в начальном стационарном режиме, а степень открытия $\tau(t) = \tau\bigl(\theta(t)\bigr) \in [0, 1]$ вычисляется по углу поворота ручки $\theta(t)$ с помощью сплайн"=интерполяции табличной характеристики крана.
+	
+	Приравнивая выражения \eqref{eq:right_char_rel} и \eqref{eq:valve_law}, получаем нелинейное уравнение относительно $P = P_N^{n+1}$:
+	\begin{equation}
+		f(P) = \frac{C_P - P}{\rho c} - K_v \sqrt{\max(0, P - P_{\mathrm{out}})} = 0, \qquad
+		K_v = \frac{\tau(t_{n+1})\,V_0}{\sqrt{\Delta P_0}}.
+	\end{equation}
+	В области применимости модели ($P > P_{\mathrm{out}}$) производная функции $f(P)$ имеет аналитический вид:
+	\begin{equation}
+		f'(P) = -\frac{1}{\rho c} - \frac{K_v}{2\sqrt{P - P_{\mathrm{out}}}}.
+	\end{equation}
+	В предельном случае полностью закрытого крана ($\tau(t_{n+1}) = 0$, $K_v = 0$) уравнение становится линейным и даёт $P_N^{n+1} = C_P$, $V_N^{n+1} = 0$. Если при открытом кране ($\tau > 0$) в ходе расчёта давление опускается ниже атмосферного ($P < P_{\mathrm{out}}$), расчёт останавливается из-за нарушения применимости однофазной модели (подсос воздуха).
+	
+	\subsection{Узел с воздушным колпаком перед краном}
+	
+	При наличии воздушного колпака, установленного непосредственно перед краном, в узле $x = L$ выполняется уравнение баланса объёмных расходов:
+	\begin{equation}
+		A\,V_N^{n+1} = Q_{\mathrm{valve}}^{n+1} + Q_{\mathrm{vessel}}^{n+1},
+		\label{eq:vessel_balance}
+	\end{equation}
+	где $A = \pi D^2 / 4$ --- площадь поперечного сечения трубы, $Q_{\mathrm{valve}}^{n+1} = A\,V_{\mathrm{valve}}(P)$ --- расход через кран, а $Q_{\mathrm{vessel}} = -d\mathcal{V}_g / dt$ --- объёмный расход воды, поступающей в колпак и сжимающей воздушную подушку объёма $\mathcal{V}_g$.
+	
+	Дискретизируя связь между объёмом газа и расходом по схеме трапеций второго порядка точности на шаге $\Delta t$, получаем:
+	\begin{equation}
+		\frac{\mathcal{V}_g^{n+1} - \mathcal{V}_g^n}{\Delta t} = -\frac{Q_{\mathrm{vessel}}^n + Q_{\mathrm{vessel}}^{n+1}}{2}
+		\implies
+		Q_{\mathrm{vessel}}^{n+1} = -Q_{\mathrm{vessel}}^n - \frac{2}{\Delta t}\left(\mathcal{V}_g^{n+1} - \mathcal{V}_g^n\right).
+	\end{equation}
+	Сжатие газа в колпаке описывается уравнением адиабаты для абсолютного давления $P_{\mathrm{abs}}$:
+	\begin{equation}
+		P_{\mathrm{abs}}\bigl(\mathcal{V}_g^{n+1}\bigr)^\gamma = P_{\mathrm{abs},0}\,\mathcal{V}_{g0}^\gamma
+		\implies
+		\mathcal{V}_g^{n+1}(P) = \mathcal{V}_{g0}\left(\frac{P_{\mathrm{abs},0}}{P_{\mathrm{abs}}(P)}\right)^{1/\gamma},
+	\end{equation}
+	где $\gamma = 1.4$ --- показатель адиабаты воздуха, а $P_{\mathrm{abs},0}$ и $\mathcal{V}_{g0}$ --- начальные абсолютное давление и объём газа в колпаке.
+	
+	Подстановка всех составляющих в баланс расходов \eqref{eq:vessel_balance} приводит к нелинейному уравнению относительно $P = P_N^{n+1}$:
+	\begin{equation}
+		F(P) = A\,\frac{C_P - P}{\rho c} - A\,K_v\sqrt{\max(0, P - P_{\mathrm{out}})} + Q_{\mathrm{vessel}}^n + \frac{2}{\Delta t}\left[\mathcal{V}_{g0}\left(\frac{P_{\mathrm{abs},0}}{P_{\mathrm{abs}}(P)}\right)^{1/\gamma} - \mathcal{V}_g^n\right] = 0
+	\end{equation}
+	с аналитической производной (при $P > P_{\mathrm{out}}$):
+	\begin{equation}
+		F'(P) = -\frac{A}{\rho c} - \frac{A\,K_v}{2\sqrt{P - P_{\mathrm{out}}}} - \frac{2\,\mathcal{V}_{g0}}{\gamma\,\Delta t\,P_{\mathrm{abs},0}}\left(\frac{P_{\mathrm{abs},0}}{P_{\mathrm{abs}}(P)}\right)^{1 + 1/\gamma}.
+	\end{equation}
+	После определения $P_N^{n+1}$ методом Ньютона обновляются значения скорости $V_N^{n+1}$, текущего объёма воздуха $\mathcal{V}_g^{n+1}$ и расхода $Q_{\mathrm{vessel}}^{n+1}$ для перехода к следующему временному слою.
