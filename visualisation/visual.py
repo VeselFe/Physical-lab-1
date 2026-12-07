@@ -2,7 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-
 def animate_water_hammer(x, t, P, V, Vg, params, save_path=None):
     """
     1. Анимация волны P(x,t) и V(x,t) с раздуванием стенок трубы и сжатием воздуха в колпаке.
@@ -15,6 +14,7 @@ def animate_water_hammer(x, t, P, V, Vg, params, save_path=None):
     P0 = params["P0"]
     Vg0 = params.get("Vg0", 0.0)
     R0 = D / 2.0
+    has_vessel = (Vg is not None) and (Vg0 > 0)
 
     # Коэффициент визуального усиления деформации стенки (чтобы раздувание было видно глазом)
     dR_all = (D**2 / (4.0 * E * e)) * (P - P0)
@@ -25,7 +25,7 @@ def animate_water_hammer(x, t, P, V, Vg, params, save_path=None):
     ax_pipe, ax_P, ax_V = axes
 
     # --- Верхняя панель: геометрия трубы и воздушный колпак ---
-    ax_pipe.set_xlim(0, x[-1] * 1.12)
+    ax_pipe.set_xlim(0, x[-1] * (1.12 if has_vessel else 1.02))
     ax_pipe.set_ylim(-2.2 * R0, 2.8 * R0)
     ax_pipe.set_ylabel("Радиус / колпак, м")
     ax_pipe.set_title("Деформация стенок трубы и сжатие воздуха в колпаке")
@@ -39,18 +39,24 @@ def animate_water_hammer(x, t, P, V, Vg, params, save_path=None):
     vessel_w = x[-1] * 0.06
     vessel_y0 = R0
     vessel_h = 1.6 * R0
-    ax_pipe.add_patch(plt.Rectangle((vessel_x0, vessel_y0), vessel_w, vessel_h,
-                                    fill=False, edgecolor="black", lw=2))
-    rect_air = plt.Rectangle((vessel_x0, vessel_y0 + vessel_h * 0.5), vessel_w, vessel_h * 0.5,
-                             color="lightskyblue", alpha=0.6, label="Воздух")
-    rect_wat = plt.Rectangle((vessel_x0, vessel_y0), vessel_w, vessel_h * 0.5,
-                             color="steelblue", alpha=0.8, label="Вода")
-    ax_pipe.add_patch(rect_wat)
-    ax_pipe.add_patch(rect_air)
+    rect_air = None
+    rect_wat = None
+    if has_vessel:
+        ax_pipe.add_patch(plt.Rectangle((vessel_x0, vessel_y0), vessel_w, vessel_h,
+                                        fill=False, edgecolor="black", lw=2))
+        rect_air = plt.Rectangle((vessel_x0, vessel_y0 + vessel_h * 0.5), vessel_w, vessel_h * 0.5,
+                                 color="lightskyblue", alpha=0.6, label="Воздух")
+        rect_wat = plt.Rectangle((vessel_x0, vessel_y0), vessel_w, vessel_h * 0.5,
+                                 color="steelblue", alpha=0.8, label="Вода")
+        ax_pipe.add_patch(rect_wat)
+        ax_pipe.add_patch(rect_air)
+        ax_pipe.legend(loc="upper right", fontsize=9)
 
     # --- Средняя панель: давление P(x, t) ---
     ax_P.set_xlim(0, x[-1])
-    ax_P.set_ylim(np.min(P) * 0.95 / 1e5, np.max(P) * 1.05 / 1e5)
+    p_min, p_max = np.min(P) / 1e5, np.max(P) / 1e5
+    p_pad = max(0.05 * (p_max - p_min), 0.1)
+    ax_P.set_ylim(p_min - p_pad, p_max + p_pad)
     ax_P.set_ylabel("Давление P, бар")
     ax_P.grid(True, alpha=0.3)
     line_P, = ax_P.plot([], [], "r-", lw=2)
@@ -71,7 +77,7 @@ def animate_water_hammer(x, t, P, V, Vg, params, save_path=None):
 
     def update(n):
         nonlocal fill_water
-        dR = vis_scale * (D**2 / (4.0 * E * e)) * (P[n] - P0)
+        dR = vis_scale * dR_all[n]
         y_top = R0 + dR
         y_bot = -y_top
 
@@ -81,28 +87,32 @@ def animate_water_hammer(x, t, P, V, Vg, params, save_path=None):
             fill_water.remove()
         fill_water = ax_pipe.fill_between(x, y_bot, y_top, color="dodgerblue", alpha=0.35)
 
-        if Vg is not None and Vg0 > 0:
+        artists = [line_top, line_bot, line_P, line_V, time_text]
+        if has_vessel:
             air_frac = np.clip(Vg[n] / (1.2 * Vg0), 0.05, 0.95)
             h_air = vessel_h * air_frac
             h_wat = vessel_h - h_air
             rect_wat.set_height(h_wat)
             rect_air.set_y(vessel_y0 + h_wat)
             rect_air.set_height(h_air)
+            artists.extend([rect_wat, rect_air])
 
         line_P.set_data(x, P[n] / 1e5)
         line_V.set_data(x, V[n])
         time_text.set_text(f"t = {t[n]:.3f} с")
-        return line_top, line_bot, line_P, line_V, rect_wat, rect_air, time_text
+        return artists
 
     plt.tight_layout()
     anim = FuncAnimation(fig, update, frames=frames, interval=40, blit=False)
     if save_path:
         anim.save(save_path, writer="pillow", fps=25)
-    plt.show()
+        plt.close(fig)
+    else:
+        plt.show()
     return anim
 
 
-def plot_characteristics_diagram(x, t, P, c, T_close, stride=15):
+def plot_characteristics_diagram(x, t, P, c, T_close, stride=15, save_path=None):
     """
     2. Диаграмма характеристик на плоскости (x, t) с отражениями от резервуара и крана.
     """
@@ -149,10 +159,15 @@ def plot_characteristics_diagram(x, t, P, c, T_close, stride=15):
     ax.set_title("Диаграмма характеристик на плоскости (x, t) и отражения волн")
     ax.legend(loc="upper right")
     plt.tight_layout()
-    plt.show()
+
+    if save_path:
+        plt.savefig(save_path, dpi=200)
+        plt.close(fig)
+    else:
+        plt.show()
 
 
-def plot_steel_vs_plastic(t_steel, P_valve_steel, t_plastic, P_valve_plastic):
+def plot_steel_vs_plastic(t_steel, P_valve_steel, t_plastic, P_valve_plastic, save_path=None):
     """
     3. Показания манометра у крана P(L, t) для стальной и пластиковой трубы.
     """
@@ -165,10 +180,15 @@ def plot_steel_vs_plastic(t_steel, P_valve_steel, t_plastic, P_valve_plastic):
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
-    plt.show()
+
+    if save_path:
+        plt.savefig(save_path, dpi=200)
+        plt.close(fig)
+    else:
+        plt.show()
 
 
-def plot_peak_pressure_vs_tclose(ratio_list, P_max_list, P0, rho, c, V0):
+def plot_peak_pressure_vs_tclose(ratio_list, P_max_list, P0, rho, c, V0, save_path=None):
     """
     4. Пиковое давление в зависимости от безразмерного времени закрытия T_close / (2L/c).
     """
@@ -186,4 +206,9 @@ def plot_peak_pressure_vs_tclose(ratio_list, P_max_list, P0, rho, c, V0):
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
-    plt.show()
+
+    if save_path:
+        plt.savefig(save_path, dpi=200)
+        plt.close(fig)
+    else:
+        plt.show()

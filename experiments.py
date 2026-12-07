@@ -13,6 +13,12 @@ from model.solvers import (
     solve_lax_friedrichs,
     solve_maccormack,
 )
+from visualisation.visual import (
+    animate_water_hammer,
+    plot_characteristics_diagram,
+    plot_steel_vs_plastic,
+    plot_peak_pressure_vs_tclose,
+)
 
 OUT_DIR = "results"
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -250,7 +256,7 @@ def run_schemes_and_composite_pipe():
 
 
 # =====================================================================
-# 3. ВИЗУАЛИЗАЦИЯ (ВСЕ 4 ПУНКТА ТЗ)
+# 3. ВИЗУАЛИЗАЦИЯ
 # =====================================================================
 def run_visualizations():
     print("\n=== 3. ВИЗУАЛИЗАЦИЯ ===")
@@ -264,22 +270,14 @@ def run_visualizations():
     theta_1s = make_linear_closure(1.0)
     r_st = solve_moc(p_steel, theta_1s, tau_fn)
     r_pl = solve_moc(p_plastic, theta_1s, tau_fn)
-    print(f"Сталь (c={r_st['c']:.0f} м/с):   P_max = {np.max(r_st['P'][:, -1])/1e5:.2f} бар")
-    print(f"Пластик (c={r_pl['c']:.0f} м/с): P_max = {np.max(r_pl['P'][:, -1])/1e5:.2f} бар")
+    print(f"Сталь (c={r_st['c']:.0f} м/с):   P_max = {np.max(r_st['P'][:, -1]) / 1e5:.2f} бар")
+    print(f"Пластик (c={r_pl['c']:.0f} м/с): P_max = {np.max(r_pl['P'][:, -1]) / 1e5:.2f} бар")
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.plot(r_st["t"], r_st["P"][:, -1] / 1e5, "b-", lw=2,
-            label=f"Стальная труба (c = {r_st['c']:.0f} м/с)")
-    ax.plot(r_pl["t"], r_pl["P"][:, -1] / 1e5, "r--", lw=2,
-            label=f"Пластиковая труба ПНД (c = {r_pl['c']:.0f} м/с)")
-    ax.set_xlabel("Время t, с")
-    ax.set_ylabel("Давление у крана P(L, t), бар")
-    ax.set_title("Показания манометра у крана: стальная vs пластиковая труба (T_close = 1.0 с)")
-    ax.grid(True, alpha=0.3)
-    ax.legend()
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/05_steel_vs_plastic.png", dpi=200)
-    plt.close()
+    plot_steel_vs_plastic(
+        r_st["t"], r_st["P"][:, -1],
+        r_pl["t"], r_pl["P"][:, -1],
+        save_path=f"{OUT_DIR}/05_steel_vs_plastic.png",
+    )
 
     # 3Б. Пиковое давление в зависимости от T_close / (2L/c)
     p_tc = get_base_params()
@@ -289,27 +287,20 @@ def run_visualizations():
     Tw = 2.0 * p_tc["L"] / c_st
 
     ratios = np.linspace(0.15, 4.5, 28)
-    dP_norm = []
+    P_max_list = []
     for r in ratios:
         tc = r * Tw
         p_run = dict(p_tc, T_sim=tc + 2.5 * Tw)
         res = solve_moc(p_run, make_linear_closure(tc), tau_fn)
-        dP_norm.append((np.max(res["P"][:, -1]) - p_tc["P0"]) / (p_tc["rho"] * c_st * p_tc["V0"]))
+        P_max_list.append(np.max(res["P"][:, -1]))
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.plot(ratios, dP_norm, "ko-", lw=2, ms=5, label="Численный расчёт (МОХ)")
-    ax.axvline(1.0, color="red", ls="--", lw=1.6, label=r"Граница $T_{\mathrm{close}} = 2L/c$ (прямой / непрямой удар)")
-    ax.axhline(1.0, color="gray", ls=":", lw=1.3, label=r"Предел Жуковского $\Delta P = \rho c V_0$")
-    ax.set_xlabel(r"Безразмерное время закрытия $T_{\mathrm{close}} / (2L/c)$")
-    ax.set_ylabel(r"Безразмерный скачок давления $(P_{\max} - P_0) / (\rho c V_0)$")
-    ax.set_title("Зависимость пикового давления у крана от времени закрытия")
-    ax.grid(True, alpha=0.3)
-    ax.legend()
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/06_peak_pressure_vs_tclose.png", dpi=200)
-    plt.close()
+    plot_peak_pressure_vs_tclose(
+        ratios, P_max_list,
+        p_tc["P0"], p_tc["rho"], c_st, p_tc["V0"],
+        save_path=f"{OUT_DIR}/06_peak_pressure_vs_tclose.png",
+    )
 
-    # 3В. Диаграмма характеристик на плоскости (x, t) с отражениями от резервуара и крана
+    # 3В. Диаграмма характеристик на плоскости (x, t)
     p_diag = get_base_params()
     p_diag["P0"] = 16.0e5
     p_diag["lam"] = 0.0
@@ -318,114 +309,23 @@ def run_visualizations():
     T_cl = 0.25
     res_d = solve_moc(p_diag, make_linear_closure(T_cl), tau_fn)
 
-    x, t, P, c = res_d["x"], res_d["t"], res_d["P"], res_d["c"]
-    L, T_max = x[-1], t[-1]
+    plot_characteristics_diagram(
+        res_d["x"], res_d["t"], res_d["P"], res_d["c"], T_close=T_cl,
+        save_path=f"{OUT_DIR}/07_characteristics_xt.png",
+    )
 
-    fig, ax = plt.subplots(figsize=(9, 6))
-    X_m, T_m = np.meshgrid(x, t)
-    pcm = ax.pcolormesh(X_m, T_m, P / 1e5, shading="auto", cmap="RdBu_r", alpha=0.8)
-    plt.colorbar(pcm, ax=ax, label="Давление P(x, t), бар")
-
-    for x0 in x[::15]:
-        ax.plot([x0, L], [0.0, (L - x0) / c], color="gray", lw=0.5, alpha=0.45)
-        ax.plot([x0, 0.0], [0.0, x0 / c], color="gray", lw=0.5, alpha=0.45)
-
-    for t_start, col, lbl in [(0.0, "black", "Начало закрытия (t = 0)"),
-                              (T_cl, "darkgreen", "Конец закрытия (t = T_close)")]:
-        ct, cx, direction, first = t_start, L, -1, True
-        while ct < T_max:
-            nx = 0.0 if direction == -1 else L
-            nt = ct + L / c
-            ax.plot([cx, nx], [ct, nt], color=col, lw=2.2,
-                    ls="-" if direction == -1 else "--", label=lbl if first else "")
-            first = False
-            cx, ct, direction = nx, nt, -direction
-
-    ax.set_xlim(0, L)
-    ax.set_ylim(0, T_max)
-    ax.set_xlabel("Координата x, м (0 — резервуар, L — кран)")
-    ax.set_ylabel("Время t, с")
-    ax.set_title("Диаграмма характеристик на плоскости (x, t) и отражения волн")
-    ax.legend(loc="upper right")
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/07_characteristics_xt.png", dpi=200)
-    plt.close()
-
-    # 3Г. Анимация волны давления и скорости с раздуванием стенок и сжатием воздуха в колпаке
+    # 3Г. Анимация волны давления, скорости, деформации стенок и колпака
     p_anim = get_base_params()
     p_anim["Vg0"] = 0.25
     p_anim["T_sim"] = 3.0
     p_anim["Nx"] = 100
     res_a = solve_moc(p_anim, make_linear_closure(0.6), tau_fn)
 
-    xa, ta, Pa, Va, Vga = res_a["x"], res_a["t"], res_a["P"], res_a["V"], res_a["Vg"]
-    R0 = p_anim["D"] / 2.0
-    dR_all = (p_anim["D"] ** 2 / (4.0 * p_anim["E"] * p_anim["e"])) * (Pa - p_anim["P0"])
-    vis_scale = 0.45 * R0 / max(np.max(np.abs(dR_all)), 1e-12)
-
-    fig, (ax_pipe, ax_P, ax_V) = plt.subplots(3, 1, figsize=(9.5, 7.5), gridspec_kw={"height_ratios": [1.3, 1, 1]})
-    ax_pipe.set_xlim(0, L * 1.12)
-    ax_pipe.set_ylim(-2.2 * R0, 2.8 * R0)
-    ax_pipe.set_ylabel("Радиус / колпак, м")
-    ax_pipe.set_title("Анимация гидроудара: раздувание стенок трубы и сжатие воздуха в колпаке")
-
-    line_top, = ax_pipe.plot([], [], "k-", lw=2)
-    line_bot, = ax_pipe.plot([], [], "k-", lw=2)
-    fill_water = None
-
-    vx0, vw, vy0, vh = L * 1.02, L * 0.06, R0, 1.6 * R0
-    ax_pipe.add_patch(plt.Rectangle((vx0, vy0), vw, vh, fill=False, edgecolor="black", lw=2))
-    rect_wat = plt.Rectangle((vx0, vy0), vw, vh * 0.5, color="steelblue", alpha=0.85, label="Вода")
-    rect_air = plt.Rectangle((vx0, vy0 + vh * 0.5), vw, vh * 0.5, color="lightskyblue", alpha=0.6, label="Воздух")
-    ax_pipe.add_patch(rect_wat)
-    ax_pipe.add_patch(rect_air)
-    ax_pipe.legend(loc="upper left", fontsize=8)
-
-    ax_P.set_xlim(0, L)
-    ax_P.set_ylim(np.min(Pa) * 0.9 / 1e5, np.max(Pa) * 1.08 / 1e5)
-    ax_P.set_ylabel("Давление P, бар")
-    ax_P.grid(True, alpha=0.3)
-    line_P, = ax_P.plot([], [], "r-", lw=2)
-
-    ax_V.set_xlim(0, L)
-    v_lim = max(np.max(np.abs(Va)) * 1.15, 0.2)
-    ax_V.set_ylim(-v_lim, v_lim)
-    ax_V.set_xlabel("Координата вдоль трубы x, м")
-    ax_V.set_ylabel("Скорость V, м/с")
-    ax_V.grid(True, alpha=0.3)
-    line_V, = ax_V.plot([], [], "b-", lw=2)
-
-    time_txt = ax_pipe.text(0.25, 0.85, "", transform=ax_pipe.transAxes, fontsize=10)
-    frames = range(0, len(ta), max(1, len(ta) // 140))
-
-    def update(n):
-        nonlocal fill_water
-        dR = vis_scale * dR_all[n]
-        y_top = R0 + dR
-        y_bot = -y_top
-        line_top.set_data(xa, y_top)
-        line_bot.set_data(xa, y_bot)
-        if fill_water is not None:
-            fill_water.remove()
-        fill_water = ax_pipe.fill_between(xa, y_bot, y_top, color="dodgerblue", alpha=0.35)
-
-        air_frac = np.clip(Vga[n] / (1.25 * p_anim["Vg0"]), 0.05, 0.95)
-        h_air = vh * air_frac
-        h_wat = vh - h_air
-        rect_wat.set_height(h_wat)
-        rect_air.set_y(vy0 + h_wat)
-        rect_air.set_height(h_air)
-
-        line_P.set_data(xa, Pa[n] / 1e5)
-        line_V.set_data(xa, Va[n])
-        time_txt.set_text(f"t = {ta[n]:.3f} с | Vg = {Vga[n]:.3f} м³")
-        return line_top, line_bot, line_P, line_V, rect_wat, rect_air, time_txt
-
-    plt.tight_layout()
-    anim = FuncAnimation(fig, update, frames=frames, interval=40, blit=False)
     gif_path = f"{OUT_DIR}/08_water_hammer_animation.gif"
-    anim.save(gif_path, writer="pillow", fps=25)
-    plt.close()
+    animate_water_hammer(
+        res_a["x"], res_a["t"], res_a["P"], res_a["V"], res_a["Vg"],
+        p_anim, save_path=gif_path,
+    )
     print(f"Анимация сохранена: {gif_path}")
 
 
