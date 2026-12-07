@@ -1,6 +1,6 @@
 import numpy as np
-from interpolation import MonotonePCHIP
-from solvers import solve_moc
+from .interpolation import MonotonePCHIP
+from .solvers import solve_moc
 
 
 def golden_section_search(func, a, b, tol=1e-3, n_coarse=21):
@@ -13,7 +13,6 @@ def golden_section_search(func, a, b, tol=1e-3, n_coarse=21):
         mid = 0.5 * (a + b)
         return mid, func(mid), 1
 
-    # 1. Предварительный грубый перебор
     grid = np.linspace(a, b, n_coarse)
     vals = np.array([func(x) for x in grid])
     evals = n_coarse
@@ -22,8 +21,7 @@ def golden_section_search(func, a, b, tol=1e-3, n_coarse=21):
     left = grid[max(0, idx_min - 1)]
     right = grid[min(n_coarse - 1, idx_min + 1)]
 
-    # 2. Метод золотого сечения на выделенном подинтервале [left, right]
-    inv_phi = (np.sqrt(5.0) - 1.0) / 2.0  # ~0.61803398875
+    inv_phi = (np.sqrt(5.0) - 1.0) / 2.0
     c = right - inv_phi * (right - left)
     d = left + inv_phi * (right - left)
     fc = func(c)
@@ -77,7 +75,6 @@ def optimize_closure_law(
     def objective(th_vec):
         law = MonotonePCHIP(t_nodes, th_vec)
         res = solve_moc(params, law, tau_func)
-        # Если возникла кавитация или подсос воздуха — назначаем большой штраф
         if res["stopped_reason"] != "completed":
             return 1e12 + float(np.max(res["P"][:, -1]))
         return float(np.max(res["P"][:, -1]))
@@ -88,7 +85,6 @@ def optimize_closure_law(
 
     for _ in range(n_cycles):
         prev_theta = theta.copy()
-        # Оптимизируем внутренние узлы k = 1, 2, 3 с сохранением монотонности theta[k-1] <= theta[k] <= theta[k+1]
         for k in (1, 2, 3):
             low = theta[k - 1]
             high = theta[k + 1]
@@ -140,9 +136,10 @@ def find_min_air_vessel(
         p_test = dict(params)
         p_test["Vg0"] = float(vg_val)
         res = solve_moc(p_test, theta_func, tau_func)
+        if res["stopped_reason"] != "completed":
+            return 1e12 + float(np.max(res["P"][:, -1])), res["stopped_reason"]
         return float(np.max(res["P"][:, -1])), res["stopped_reason"]
 
-    # 1. Предварительный перебор на сетке для проверки монотонности и локализации корня
     vg_grid = np.linspace(Vg_min, Vg_max, n_scan)
     scan_data = []
     for vg in vg_grid:
@@ -152,7 +149,6 @@ def find_min_air_vessel(
     peaks = [row[1] for row in scan_data]
     is_monotone = all(peaks[i + 1] <= peaks[i] + 1.0 for i in range(len(peaks) - 1))
 
-    # Ищем интервал [lo, hi], где P_max(lo) > P_target >= P_max(hi)
     lo, hi = None, None
     for i in range(len(scan_data) - 1):
         if scan_data[i][1] > P_target >= scan_data[i + 1][1]:
@@ -174,7 +170,6 @@ def find_min_air_vessel(
             f"Даже при Vg0 = {Vg_max} м^3 пиковое давление {scan_data[-1][1]:.1f} Па > {P_target:.1f} Па. Увеличьте Vg_max."
         )
 
-    # 2. Метод деления пополам
     bisect_hist = []
     while (hi - lo) > tol:
         mid = 0.5 * (lo + hi)
