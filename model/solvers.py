@@ -1,6 +1,6 @@
 import numpy as np
-from model import wave_speed, initialize_steady_state
-from newton_method import solve_right_boundary_newton, solve_valve_fixed_point
+from .system import wave_speed, initialize_steady_state
+from .newton_method import solve_right_boundary_newton, solve_valve_fixed_point
 
 def solve_moc(params, theta_func, tau_func, boundary_method="newton", relax=0.5):
     """

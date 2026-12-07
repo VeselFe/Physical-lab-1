@@ -1,6 +1,5 @@
 import numpy as np
 
-
 def wave_speed(K, rho, D, E, e):
     """Скорость распространения ударной волны в упругой трубе, м/с."""
     return float(np.sqrt((K / rho) / (1.0 + (K * D) / (E * e))))
