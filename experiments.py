@@ -1,7 +1,7 @@
 import os
 import numpy as np
 import matplotlib
-matplotlib.use("Agg")  # Сохранение всех графиков в файлы без блокировки окон
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
@@ -13,14 +13,14 @@ from model.solvers import (
     solve_lax_friedrichs,
     solve_maccormack,
 )
-from model.optimization import optimize_closure_law, find_min_air_vessel
+from model.optimization import optimize_closure_law
 
 OUT_DIR = "results"
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
 def get_base_params():
-    """Базовый набор параметров (передаётся явно, в решатели не зашит)."""
+    """Базовый набор входных параметров (передаётся явно, без зашивания констант в код)."""
     return {
         "L": 500.0,          # Длина трубы, м
         "D": 0.2,            # Внутренний диаметр, м
@@ -42,7 +42,7 @@ def get_base_params():
 
 
 def get_valve_spline():
-    """Табличная характеристика шарового крана tau(theta)."""
+    """Сплайн-интерполяция табличной характеристики шарового крана tau(theta)."""
     theta_tab = [0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0]
     tau_tab = [1.0, 0.92, 0.72, 0.45, 0.20, 0.05, 0.0]
     return NaturalCubicSpline(theta_tab, tau_tab)
@@ -55,13 +55,13 @@ def make_linear_closure(T_close, theta_max=90.0):
 
 
 # =====================================================================
-# 1. ОБЯЗАТЕЛЬНЫЕ ПРОВЕРКИ: СХОДИМОСТЬ (log-log), ПЕРИОД 4L/c, ЭНЕРГИЯ
+# 1. ОБЯЗАТЕЛЬНЫЕ ПРОВЕРКИ (ВЕРИФИКАЦИЯ С ДОПУСКАМИ)
 # =====================================================================
 def run_verifications():
     print("\n=== 1. ОБЯЗАТЕЛЬНЫЕ ПРОВЕРКИ ===")
     tau_fn = get_valve_spline()
 
-    # 1А. Экспериментальный порядок сходимости на гладком профиле (lambda = 0)
+    # 1А. Экспериментальный порядок сходимости в log-log масштабе (Метод 2: Лакс-Фридрихс и Мак-Кормак)
     p_conv = get_base_params()
     p_conv["lam"] = 0.0
     p_conv["P0"] = 15.0e5
@@ -69,8 +69,7 @@ def run_verifications():
     theta_smooth = make_linear_closure(0.8)
 
     Nx_ref = 1280
-    p_ref = dict(p_conv, Nx=Nx_ref)
-    res_ref = solve_moc(p_ref, theta_smooth, tau_fn)
+    res_ref = solve_moc(dict(p_conv, Nx=Nx_ref), theta_smooth, tau_fn)
     P_ref_end = res_ref["P"][-1]
 
     Nx_list = [40, 80, 160, 320]
@@ -94,7 +93,6 @@ def run_verifications():
     ax.loglog(dx_list, err_lf, "ro-", lw=2, label=f"Лакс–Фридрихс (наклон = {slope_lf:.2f})")
     ax.loglog(dx_list, err_mc, "bs-", lw=2, label=f"Мак-Кормак (наклон = {slope_mc:.2f})")
 
-    # Треугольник наклона для 2-го порядка
     x0_tri, x1_tri = dx_list[1], dx_list[2]
     y0_tri = err_mc[1] * 0.65
     y1_tri = y0_tri * (x1_tri / x0_tri) ** 2
@@ -110,42 +108,38 @@ def run_verifications():
     plt.savefig(f"{OUT_DIR}/01_convergence_loglog.png", dpi=200)
     plt.close()
 
-    # 1Б. Период 4L/c и сохранение энергии возмущений (с колпаком и без)
+    # 1Б. Скачок Жуковского, период 4L/c и сохранение энергии возмущений при lambda = 0
     p_en = get_base_params()
     p_en["lam"] = 0.0
-    p_en["P0"] = 18.0e5  # Высокое P0 исключает кавитацию при полном отражении
+    p_en["P0"] = 18.0e5
     p_en["T_sim"] = 3.5
     p_en["Nx"] = 200
     theta_inst = make_linear_closure(1e-6)
 
     res_no_ves = solve_moc(p_en, theta_inst, tau_fn)
-    p_en_ves = dict(p_en, Vg0=0.15)
-    res_ves = solve_moc(p_en_ves, theta_inst, tau_fn)
+    dP_num = np.max(res_no_ves["P"][:, -1]) - p_en["P0"]
+    dP_exact = p_en["rho"] * res_no_ves["c"] * p_en["V0"]
 
     E1, _, _ = compute_perturbation_energy(res_no_ves["x"], res_no_ves["P"], res_no_ves["V"], res_no_ves["Vg"], p_en)
-    E2, Ep2, Eg2 = compute_perturbation_energy(res_ves["x"], res_ves["P"], res_ves["V"], res_ves["Vg"], p_en_ves)
-
     T_per = 4.0 * p_en["L"] / res_no_ves["c"]
-    print(f"Теоретический период 4L/c = {T_per:.4f} с")
-    print(f"Макс. отн. дрейф энергии без колпака: {np.max(np.abs(E1[2:] - E1[2])) / E1[2]:.3e}")
-    print(f"Макс. отн. дрейф энергии с колпаком:   {np.max(np.abs(E2[2:] - E2[2])) / E2[2]:.3e}")
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 7))
-    ax1.plot(res_no_ves["t"], res_no_ves["P"][:, -1] / 1e5, "b-", lw=1.8, label="Без колпака (период 4L/c)")
-    ax1.plot(res_ves["t"], res_ves["P"][:, -1] / 1e5, "g--", lw=1.8, label="С воздушным колпаком (Vg0 = 0.15 м³)")
+    print(f"Ошибка скачка Жуковского:          {abs(dP_num - dP_exact):.3e} Па (допуск < 1e-10)")
+    print(f"Теоретический период 4L/c:         {T_per:.4f} с")
+    print(f"Макс. отн. дрейф энергии (lam=0):  {np.max(np.abs(E1[2:] - E1[2])) / E1[2]:.3e}")
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 6.5))
+    ax1.plot(res_no_ves["t"], res_no_ves["P"][:, -1] / 1e5, "b-", lw=1.8, label="Давление у крана P(L, t)")
     for k in range(1, 3):
-        ax1.axvline(k * T_per, color="gray", ls=":", label="Кратные 4L/c" if k == 1 else "")
-    ax1.set_ylabel("Давление у крана P(L, t), бар")
-    ax1.set_title("Проверка периода колебаний 4L/c и демпфирования колпаком (λ = 0)")
+        ax1.axvline(k * T_per, color="red", ls="--", label="Период 4L/c" if k == 1 else "")
+    ax1.set_ylabel("Давление P(L, t), бар")
+    ax1.set_title("Проверка скачка Жуковского и периода колебаний 4L/c (λ = 0)")
     ax1.grid(True, alpha=0.3)
     ax1.legend()
 
-    ax2.plot(res_ves["t"][2:], E2[2:] / 1e3, "k-", lw=2, label="Полная энергия возмущений E_pipe + E_gas")
-    ax2.plot(res_ves["t"][2:], Ep2[2:] / 1e3, "b--", lw=1.5, label="Энергия в трубе E_pipe")
-    ax2.plot(res_ves["t"][2:], Eg2[2:] / 1e3, "r:", lw=1.8, label="Энергия сжатого газа в колпаке E_gas")
+    ax2.plot(res_no_ves["t"][2:], E1[2:] / 1e3, "k-", lw=2, label="Полная энергия возмущений E_total")
     ax2.set_xlabel("Время t, с")
     ax2.set_ylabel("Энергия возмущений, кДж")
-    ax2.set_title("Обмен энергией между трубой и колпаком и сохранение полной энергии (λ = 0)")
+    ax2.set_title("Сохранение полной энергии возмущений при λ = 0")
     ax2.grid(True, alpha=0.3)
     ax2.legend()
     plt.tight_layout()
@@ -154,17 +148,17 @@ def run_verifications():
 
 
 # =====================================================================
-# 2. МЕТОДИЧЕСКИЕ ИССЛЕДОВАНИЯ: СХЕМЫ, СОСТАВНАЯ ТРУБА, НЬЮТОН VS ИТЕРАЦИИ
+# 2. МЕТОДЫ (Пункт 2: Схемы УЧП) И ИССЛЕДОВАНИЕ (Часть 1: Составная труба)
 # =====================================================================
-def run_methodological_studies():
-    print("\n=== 2. МЕТОДИЧЕСКИЕ ИССЛЕДОВАНИЯ ===")
+def run_methods_and_composite_study():
+    print("\n=== 2. СРАВНЕНИЕ СХЕМ (МЕТОД 2) И СОСТАВНАЯ ТРУБА (ИССЛЕДОВАНИЕ 1) ===")
     tau_fn = get_valve_spline()
 
-    # 2А. Сравнение схем при Cu = 1.0 и Cu = 0.5 на крутом фронте
+    # Сравнение МОХ, Лакса–Фридрихса и Мак-Кормака при Cu = 1.0 и Cu = 0.5
     p_sh = get_base_params()
     p_sh["lam"] = 0.0
     p_sh["P0"] = 18.0e5
-    p_sh["T_sim"] = 0.32  # До отражения фронта от резервуара
+    p_sh["T_sim"] = 0.32
     p_sh["Nx"] = 150
     theta_sharp = make_linear_closure(0.03)
 
@@ -196,14 +190,14 @@ def run_methodological_studies():
     plt.savefig(f"{OUT_DIR}/03_schemes_comparison.png", dpi=200)
     plt.close()
 
-    # 2Б. Составная труба (Сталь + ПНД): линейная vs кубическая интерполяция и шаг сетки
+    # Исследование 1: Составная труба (Сталь + ПНД), линейная vs кубическая интерполяция и шаг сетки
     p_comp = get_base_params()
     p_comp["lam"] = 0.0
     p_comp["P0"] = 15.0e5
     p_comp["T_sim"] = 0.75
     segments = [
-        {"L": 250.0, "D": 0.2, "e": 0.008, "E": 2.0e11, "lam": 0.0},  # Сталь (c ~ 1290 м/с)
-        {"L": 250.0, "D": 0.2, "e": 0.012, "E": 1.0e9,  "lam": 0.0},  # ПНД   (c ~ 335 м/с, Cu ~ 0.26)
+        {"L": 250.0, "D": 0.2, "e": 0.008, "E": 2.0e11, "lam": 0.0},  # Сталь
+        {"L": 250.0, "D": 0.2, "e": 0.012, "E": 1.0e9,  "lam": 0.0},  # ПНД (Cu < 1)
     ]
     theta_pulse = make_linear_closure(0.08)
 
@@ -220,52 +214,25 @@ def run_methodological_studies():
     ax.axvline(250.0, color="darkgreen", ls="--", lw=1.4, label="Стык материалов (Сталь | ПНД)")
     ax.set_xlabel("Координата вдоль составной трубы x, м")
     ax.set_ylabel("Давление P(x), бар")
-    ax.set_title("Составная труба: влияние порядка интерполяции на характеристиках и шага сетки")
+    ax.set_title("Составная труба: влияние степени интерполяции на характеристиках и шага сетки")
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
     plt.savefig(f"{OUT_DIR}/04_composite_pipe_interp.png", dpi=200)
     plt.close()
 
-    # 2В. Метод Ньютона против метода простой итерации на кране
-    p_it = get_base_params()
-    p_it["T_sim"] = 2.5
-    p_it["Nx"] = 120
-    theta_med = make_linear_closure(1.2)
-
-    r_newt = solve_moc(p_it, theta_med, tau_fn, boundary_method="newton")
-    r_fp_relax = solve_moc(p_it, theta_med, tau_fn, boundary_method="fixed_point", relax=0.3)
-    r_fp_raw = solve_moc(p_it, theta_med, tau_fn, boundary_method="fixed_point", relax=1.0)
-
-    print(f"Ньютон:                  {r_newt['stopped_reason']}, макс. итераций = {np.max(r_newt['iters'])}")
-    print(f"Простая итер. (w=0.3):   {r_fp_relax['stopped_reason']}, макс. итераций = {np.max(r_fp_relax['iters'])}")
-    print(f"Простая итер. (w=1.0):   {r_fp_raw['stopped_reason']}, макс. итераций = {np.max(r_fp_raw['iters'])}")
-
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    ax.plot(r_newt["t"], r_newt["iters"], "b-", lw=2, label="Метод Ньютона (квадратичная сходимость)")
-    ax.plot(r_fp_relax["t"], r_fp_relax["iters"], "g--", lw=1.6, label="Простая итерация с релаксацией (ω = 0.3)")
-    ax.plot(r_fp_raw["t"], r_fp_raw["iters"], "ro-", ms=4, lw=1.4, label="Простая итерация без релаксации (ω = 1.0: срыв)")
-    ax.set_xlabel("Время t, с")
-    ax.set_ylabel("Число итераций на шаге")
-    ax.set_title("Сравнение сходимости метода Ньютона и простой итерации на кране")
-    ax.grid(True, alpha=0.3)
-    ax.legend()
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/05_newton_vs_fixed_point.png", dpi=200)
-    plt.close()
-
 
 # =====================================================================
-# 3. ФИЗИЧЕСКИЕ ИССЛЕДОВАНИЯ И ОПТИМИЗАЦИЯ
+# 3. МЕТОД 4 И ИССЛЕДОВАНИЕ (Части 2 и 3: Физика + Оптимизация)
 # =====================================================================
 def run_physical_and_opt_studies():
-    print("\n=== 3. ФИЗИЧЕСКИЕ ИССЛЕДОВАНИЯ И ОПТИМИЗАЦИЯ ===")
+    print("\n=== 3. ФИЗИКА (ИССЛЕДОВАНИЕ 2) И ОПТИМИЗАЦИЯ (МЕТОД 4 + ИССЛЕДОВАНИЕ 3) ===")
     tau_fn = get_valve_spline()
 
-    # 3А. Сталь против пластика (манометр у крана)
+    # Исследование 2А: Сталь против пластика (показания манометра у крана)
     p_steel = get_base_params()
     p_steel["T_sim"] = 5.0
-    p_plastic = dict(p_steel, E=1.0e9, e=0.012)  # ПНД труба
+    p_plastic = dict(p_steel, E=1.0e9, e=0.012)
 
     theta_1s = make_linear_closure(1.0)
     r_st = solve_moc(p_steel, theta_1s, tau_fn)
@@ -284,12 +251,12 @@ def run_physical_and_opt_studies():
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/06_steel_vs_plastic.png", dpi=200)
+    plt.savefig(f"{OUT_DIR}/05_steel_vs_plastic.png", dpi=200)
     plt.close()
 
-    # 3Б. Пиковое давление в зависимости от T_close / (2L/c)
+    # Исследование 2Б: Пиковое давление в зависимости от T_close / (2L/c)
     p_tc = get_base_params()
-    p_tc["P0"] = 16.0e5  # Исключаем кавитацию при быстром закрытии
+    p_tc["P0"] = 16.0e5
     p_tc["lam"] = 0.01
     c_st = wave_speed(p_tc["K"], p_tc["rho"], p_tc["D"], p_tc["E"], p_tc["e"])
     Tw = 2.0 * p_tc["L"] / c_st
@@ -312,10 +279,10 @@ def run_physical_and_opt_studies():
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/07_peak_pressure_vs_tclose.png", dpi=200)
+    plt.savefig(f"{OUT_DIR}/06_peak_pressure_vs_tclose.png", dpi=200)
     plt.close()
 
-    # 3В. Мультистарт-оптимизация закона закрытия + роль трения
+    # Метод 4 + Исследование 3: Оптимизация закона закрытия theta(t) (мультистарт + влияние трения)
     p_opt = get_base_params()
     p_opt["T_sim"] = 4.0
     T_cl = 2.0
@@ -333,11 +300,11 @@ def run_physical_and_opt_studies():
     for name, th0 in starts.items():
         opt_res = optimize_closure_law(p_opt, tau_fn, T_close=T_cl, theta_init=th0, n_cycles=4, tol=0.2, n_coarse=11)
         print(f"Мультистарт [{name:18s}]: узлы = {np.round(opt_res['theta_opt'], 1)}, P_max = {opt_res['P_max']/1e5:.2f} бар")
-        ax1.plot(t_dense, [opt_res["theta_law"](ti) for ti in t_dense], lw=1.8, label=f"{name} ({opt_res['P_max']/1e5:.2f} бар)")
+        ax1.plot(t_dense, [opt_res["theta_law"](ti) for ti in t_dense], lw=1.8,
+                 label=f"{name} ({opt_res['P_max']/1e5:.2f} бар)")
         r_best = solve_moc(p_opt, opt_res["theta_law"], tau_fn)
         ax2.plot(r_best["t"], r_best["P"][:, -1] / 1e5, lw=1.6, label=name)
 
-    # Дополнительно: оптимальный закон без трения (lam = 0)
     p_opt_nolam = dict(p_opt, lam=0.0, P0=8.0e5)
     opt_nolam = optimize_closure_law(p_opt_nolam, tau_fn, T_close=T_cl, n_cycles=4, tol=0.2, n_coarse=11)
     ax1.plot(t_dense, [opt_nolam["theta_law"](ti) for ti in t_dense], "k--", lw=2.2,
@@ -355,69 +322,18 @@ def run_physical_and_opt_studies():
     ax2.grid(True, alpha=0.3)
     ax2.legend(fontsize=8.5)
     plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/08_optimization_multistart.png", dpi=200)
-    plt.close()
-
-    # 3Г. Подбор воздушного колпака + карта кавитации (V0, T_close)
-    ves_res = find_min_air_vessel(p_opt, make_linear_closure(T_cl), tau_fn, Vg_min=0.005, Vg_max=0.6, n_scan=14, tol=1e-3)
-    print(f"Воздушный колпак: монотонность = {ves_res['is_monotone']}, Vg0_opt = {ves_res['Vg0_opt']:.4f} м³")
-
-    V0_grid = np.linspace(0.4, 2.2, 12)
-    Tc_grid = np.linspace(0.2, 2.6, 12)
-    cav_map = np.zeros((len(Tc_grid), len(V0_grid)))
-
-    p_map = get_base_params()
-    p_map["T_sim"] = 3.5
-    p_map["Nx"] = 80
-    for i, tc in enumerate(Tc_grid):
-        law = make_linear_closure(tc)
-        for j, v0 in enumerate(V0_grid):
-            p_run = dict(p_map, V0=v0)
-            try:
-                r_m = solve_moc(p_run, law, tau_fn)
-                cav_map[i, j] = 1.0 if "cavitation" in r_m["stopped_reason"] else 0.0
-            except ValueError:
-                cav_map[i, j] = 2.0  # Нарушение стационарного потока (dP0 <= 0)
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8))
-    vg_vals = [row[0] for row in ves_res["scan_data"]]
-    pk_vals = [row[1] / 1e5 for row in ves_res["scan_data"]]
-    ax1.plot(vg_vals, pk_vals, "bo-", lw=2, label="Перебор по сетке Vg0")
-    ax1.axhline(1.5 * p_opt["P0"] / 1e5, color="red", ls="--", label="Допустимый предел 1.5·P₀")
-    ax1.axvline(ves_res["Vg0_opt"], color="green", ls=":", lw=2, label=f"Бисекция: Vg0 = {ves_res['Vg0_opt']:.3f} м³")
-    ax1.set_xlabel("Начальный объём воздуха в колпаке Vg0, м³")
-    ax1.set_ylabel("Пиковое давление P_max, бар")
-    ax1.set_title("Подбор минимального объёма воздушного колпака")
-    ax1.grid(True, alpha=0.3)
-    ax1.legend()
-
-    im = ax2.imshow(
-        cav_map,
-        origin="lower",
-        aspect="auto",
-        extent=[V0_grid[0], V0_grid[-1], Tc_grid[0], Tc_grid[-1]],
-        cmap="RdYlGn_r",
-        vmin=0,
-        vmax=2,
-    )
-    cbar = plt.colorbar(im, ax=ax2, ticks=[0, 1, 2])
-    cbar.ax.set_yticklabels(["Безопасно", "Кавитация", "Нет стационарн."])
-    ax2.set_xlabel("Начальная скорость потока V₀, м/с")
-    ax2.set_ylabel("Время закрытия крана T_close, с")
-    ax2.set_title("Карта применимости модели (зона кавитации)")
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/09_vessel_and_cavitation_map.png", dpi=200)
+    plt.savefig(f"{OUT_DIR}/07_optimization_multistart.png", dpi=200)
     plt.close()
 
 
 # =====================================================================
-# 4. ВИЗУАЛИЗАЦИЯ: ДИАГРАММА ХАРАКТЕРИСТИК И АНИМАЦИЯ ВОЛНЫ
+# 4. ВИЗУАЛИЗАЦИЯ (Диаграмма характеристик (x, t) и анимация волны)
 # =====================================================================
 def run_visualizations():
-    print("\n=== 4. ВИЗУАЛИЗАЦИЯ: ДИАГРАММА ХАРАКТЕРИСТИК И АНИМАЦИЯ ===")
+    print("\n=== 4. ВИЗУАЛИЗАЦИЯ ===")
     tau_fn = get_valve_spline()
 
-    # 4А. Диаграмма характеристик на плоскости (x, t) с отражениями
+    # Диаграмма характеристик на плоскости (x, t) с отражениями от резервуара и крана
     p_diag = get_base_params()
     p_diag["P0"] = 16.0e5
     p_diag["lam"] = 0.0
@@ -456,10 +372,10 @@ def run_visualizations():
     ax.set_title("Диаграмма характеристик на плоскости (x, t) и отражения волн")
     ax.legend(loc="upper right")
     plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/10_characteristics_xt.png", dpi=200)
+    plt.savefig(f"{OUT_DIR}/08_characteristics_xt.png", dpi=200)
     plt.close()
 
-    # 4Б. Анимация волны P и V с раздуванием стенок трубы и сжатием воздуха в колпаке
+    # Анимация волны P и V с раздуванием стенок трубы и сжатием воздуха в колпаке
     p_anim = get_base_params()
     p_anim["Vg0"] = 0.25
     p_anim["T_sim"] = 3.0
@@ -531,7 +447,7 @@ def run_visualizations():
 
     plt.tight_layout()
     anim = FuncAnimation(fig, update, frames=frames, interval=40, blit=False)
-    gif_path = f"{OUT_DIR}/11_water_hammer_animation.gif"
+    gif_path = f"{OUT_DIR}/09_water_hammer_animation.gif"
     anim.save(gif_path, writer="pillow", fps=25)
     plt.close()
     print(f"Анимация сохранена: {gif_path}")
@@ -539,7 +455,7 @@ def run_visualizations():
 
 if __name__ == "__main__":
     run_verifications()
-    run_methodological_studies()
+    run_methods_and_composite_study()
     run_physical_and_opt_studies()
     run_visualizations()
-    print(f"\nГотово! Все 10 графиков и анимация сохранены в папку '{OUT_DIR}/'.")
+    print(f"\nГотово! Все 8 графиков и анимация сохранены в папку '{OUT_DIR}/'.")

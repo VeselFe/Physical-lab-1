@@ -18,7 +18,7 @@ def solve_right_boundary_newton(
 ):
     """
     Решает нелинейное граничное условие на правом конце (x = L) методом Ньютона.
-    Поддерживает как чистый кран (Vg0 = 0), так и узел «кран + воздушный колпак».
+    Поддерживает как чистый кран (Vg0 = 0), так и узел «кран + воздушный колпак» (Vg0 > 0).
     Возвращает: P_new, V_new, Vg_new, Q_vessel_new, n_iter, status.
     """
     rho = params["rho"]
@@ -134,35 +134,3 @@ def solve_right_boundary_newton(
     V_new = (CP - P) / (rho * c)
     Q_vessel_new = -Q_vessel_prev - (2.0 / dt) * (Vg_new - Vg_prev)
     return float(P), float(V_new), float(Vg_new), float(Q_vessel_new), max_iter, "not_converged"
-
-
-def solve_valve_fixed_point(
-    CP, P_guess, tau, dP0, c, params, relax=0.5, tol_rel=1e-12, tol_abs=1e-6, max_iter=200
-):
-    """
-    Метод простой итерации (с релаксацией) для крана без колпака.
-    Используется в методическом исследовании для сравнения с методом Ньютона.
-    """
-    rho = params["rho"]
-    V0 = params["V0"]
-    P_out = params["P_out"]
-
-    if tau <= 0.0:
-        return float(CP), 0.0, 0, "ok"
-    if CP <= P_out:
-        return float(CP), 0.0, 0, "air_ingestion"
-
-    Kv = (tau * V0) / np.sqrt(dP0)
-    P = max(float(P_guess), P_out + 1.0)
-
-    for it in range(1, max_iter + 1):
-        tol_p = tol_rel * abs(P) + tol_abs
-        P_target = CP - rho * c * Kv * np.sqrt(max(0.0, P - P_out))
-        P_next = (1.0 - relax) * P + relax * P_target
-        if P_next <= P_out:
-            return float(P_next), float((CP - P_next) / (rho * c)), it, "diverged_or_air"
-        if abs(P_next - P) <= tol_p:
-            return float(P_next), float((CP - P_next) / (rho * c)), it, "ok"
-        P = P_next
-
-    return float(P), float((CP - P) / (rho * c)), max_iter, "not_converged"
