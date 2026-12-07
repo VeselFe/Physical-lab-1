@@ -1,11 +1,11 @@
 import numpy as np
-from .system import wave_speed, initialize_steady_state
-from .newton_method import solve_right_boundary_newton, solve_valve_fixed_point
+from model.system import wave_speed, initialize_steady_state
+from model.newton_method import solve_right_boundary_newton
 
 
-def solve_moc(params, theta_func, tau_func, boundary_method="newton", relax=0.5):
+def solve_moc(params, theta_func, tau_func):
     """
-    Базовый солвер метода характеристик (МОХ) на сетке dx = c * dt (Cu = 1).
+    Метод характеристик (МОХ) на сетке dx = c * dt (Cu = 1).
     """
     L = float(params["L"])
     D = float(params["D"])
@@ -59,32 +59,18 @@ def solve_moc(params, theta_func, tau_func, boundary_method="newton", relax=0.5)
         theta_next = theta_func(t_next)
         tau_next = float(np.clip(tau_func(theta_next), 0.0, 1.0))
 
-        if boundary_method == "newton":
-            p_end, v_end, vg_end, qv_end, n_it, status = solve_right_boundary_newton(
-                CP=CP[-1],
-                P_guess=P[n, -1],
-                tau=tau_next,
-                Vg_prev=Vg[n],
-                Q_vessel_prev=Q_vessel[n],
-                dt=dt,
-                dP0=dP0,
-                P_abs_0=P_abs_0,
-                c=c,
-                params=params,
-            )
-        elif boundary_method == "fixed_point":
-            p_end, v_end, n_it, status = solve_valve_fixed_point(
-                CP=CP[-1],
-                P_guess=P[n, -1],
-                tau=tau_next,
-                dP0=dP0,
-                c=c,
-                params=params,
-                relax=relax,
-            )
-            vg_end, qv_end = 0.0, 0.0
-        else:
-            raise ValueError(f"Неизвестный метод граничного решателя: {boundary_method}")
+        p_end, v_end, vg_end, qv_end, n_it, status = solve_right_boundary_newton(
+            CP=CP[-1],
+            P_guess=P[n, -1],
+            tau=tau_next,
+            Vg_prev=Vg[n],
+            Q_vessel_prev=Q_vessel[n],
+            dt=dt,
+            dP0=dP0,
+            P_abs_0=P_abs_0,
+            c=c,
+            params=params,
+        )
 
         P[n + 1, -1] = p_end
         V[n + 1, -1] = v_end
@@ -133,7 +119,7 @@ def _interp_segment(arr, xi, method="linear"):
 
     if method == "cubic":
         i0 = np.clip(np.floor(xi_c).astype(int) - 1, 0, M - 3)
-        s = xi_c - i0  # s in [0, 3]
+        s = xi_c - i0
         L0 = -((s - 1.0) * (s - 2.0) * (s - 3.0)) / 6.0
         L1 = (s * (s - 2.0) * (s - 3.0)) / 2.0
         L2 = -(s * (s - 1.0) * (s - 3.0)) / 2.0
@@ -145,13 +131,8 @@ def _interp_segment(arr, xi, method="linear"):
 
 def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="linear", Cu_max=1.0):
     """
-    МОХ для составной трубы из разных материалов (или однородной трубы при Cu < 1)
-    с линейной или кубической интерполяцией в основаниях характеристик и условием стыка.
-
-    segments: список словарей участков, например:
-        [{"L": 250.0, "D": 0.2, "e": 0.008, "E": 2.0e11, "lam": 0.02},
-         {"L": 250.0, "D": 0.2, "e": 0.012, "E": 1.0e9,  "lam": 0.02}]
-    Если segments=None, используется один участок из params.
+    МОХ для составной трубы из разных материалов с линейной или кубической
+    интерполяцией в основаниях характеристик и условием стыка участков.
     """
     K = float(params["K"])
     rho = float(params["rho"])
@@ -206,7 +187,6 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
     x = np.concatenate(x_parts)
     Nx = len(x) - 1
 
-    # Единый шаг по времени выбирается по минимальному отношению dx_k / c_k
     dt = Cu_max * min(s["dx"] / s["c"] for s in seg_info)
     Nt = int(np.ceil(T_sim / dt)) + 1
     t = np.arange(Nt, dtype=float) * dt
@@ -217,7 +197,6 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
     Q_vessel = np.zeros(Nt, dtype=float)
     iters = np.zeros(Nt, dtype=int)
 
-    # Начальное стационарное состояние с учётом возможного изменения диаметра/трения
     A0 = seg_info[0]["A"]
     p_curr = P0
     for s in seg_info:
@@ -237,7 +216,6 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
     stopped_reason = "completed"
     stop_step = Nt - 1
 
-    # Правые параметры трубы для граничного решателя крана/колпака
     right_params = dict(params)
     right_params["D"] = seg_info[-1]["D"]
     right_params["V0"] = V[0, -1]
@@ -246,7 +224,7 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
     for n in range(Nt - 1):
         t_next = t[n + 1]
 
-        # 1. Внутренние узлы каждого участка (без стыков)
+        # 1. Внутренние узлы каждого участка
         for s in seg_info:
             i0, i1 = s["i_start"], s["i_end"]
             ck, dxk, Dk, lamk = s["c"], s["dx"], s["D"], s["lam"]
@@ -256,7 +234,6 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
             P_seg = P[n, i0:i1 + 1]
             V_seg = V[n, i0:i1 + 1]
 
-            # Для внутренних узлов участка j = 1 ... nx-1
             j_int = np.arange(1, s["nx"], dtype=float)
             PA = _interp_segment(P_seg, j_int - Cu_k, method=interp)
             VA = _interp_segment(V_seg, j_int - Cu_k, method=interp)
@@ -269,13 +246,12 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
             P[n + 1, i0 + 1:i1] = 0.5 * (CP + CM)
             V[n + 1, i0 + 1:i1] = (CP - CM) / (2.0 * rho * ck)
 
-        # 2. Стыки между соседними участками (непрерывность давления и расхода)
+        # 2. Стыки между соседними участками
         for k in range(len(seg_info) - 1):
             sL = seg_info[k]
             sR = seg_info[k + 1]
             j_node = sL["i_end"]
 
-            # Характеристика C+ слева (из конца участка sL)
             Cu_L = sL["c"] * dt / sL["dx"]
             P_segL = P[n, sL["i_start"]:sL["i_end"] + 1]
             V_segL = V[n, sL["i_start"]:sL["i_end"] + 1]
@@ -284,7 +260,6 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
             fricL = (rho * sL["c"] * sL["lam"] * dt) / (2.0 * sL["D"])
             CP_L = PA + rho * sL["c"] * VA - fricL * VA * abs(VA)
 
-            # Характеристика C- справа (из начала участка sR)
             Cu_R = sR["c"] * dt / sR["dx"]
             P_segR = P[n, sR["i_start"]:sR["i_end"] + 1]
             V_segR = V[n, sR["i_start"]:sR["i_end"] + 1]
@@ -299,7 +274,7 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
             P[n + 1, j_node] = P_junc
             V[n + 1, j_node] = (P_junc - CM_R) / (rho * sR["c"])
 
-        # 3. Левая граница (x = 0, резервуар)
+        # 3. Левая граница (x = 0)
         s0 = seg_info[0]
         Cu_0 = s0["c"] * dt / s0["dx"]
         P_seg0 = P[n, s0["i_start"]:s0["i_end"] + 1]
@@ -312,7 +287,7 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
         P[n + 1, 0] = P0
         V[n + 1, 0] = (P0 - CM0) / (rho * s0["c"])
 
-        # 4. Правая граница (x = L, кран + колпак)
+        # 4. Правая граница (x = L)
         sN = seg_info[-1]
         Cu_N = sN["c"] * dt / sN["dx"]
         P_segN = P[n, sN["i_start"]:sN["i_end"] + 1]
@@ -366,8 +341,10 @@ def solve_moc_composite(params, theta_func, tau_func, segments=None, interp="lin
     }
 
 
-def _apply_characteristic_boundaries(P_prev, V_prev, P_new, V_new, t_next, dt, Cu, c, dP0, P_abs_0, Vg_prev, Qv_prev, params, theta_func, tau_func):
-    """Общие характеристические граничные условия на x=0 и x=L для схем Лакса-Фридрихса и Мак-Кормака."""
+def _apply_characteristic_boundaries(
+    P_prev, V_prev, P_new, V_new, t_next, dt, Cu, c, dP0, P_abs_0, Vg_prev, Qv_prev, params, theta_func, tau_func
+):
+    """Характеристические граничные условия на x=0 и x=L для схем Лакса-Фридрихса и Мак-Кормака."""
     rho = float(params["rho"])
     D = float(params["D"])
     lam = float(params["lam"])
@@ -375,14 +352,12 @@ def _apply_characteristic_boundaries(P_prev, V_prev, P_new, V_new, t_next, dt, C
 
     fric = (rho * c * lam * dt) / (2.0 * D)
 
-    # Левая граница (i = 0): характеристика C- из x_B = Cu * dx
     PB = (1.0 - Cu) * P_prev[0] + Cu * P_prev[1]
     VB = (1.0 - Cu) * V_prev[0] + Cu * V_prev[1]
     CM0 = PB - rho * c * VB + fric * VB * abs(VB)
     P_new[0] = P0
     V_new[0] = (P0 - CM0) / (rho * c)
 
-    # Правая граница (i = N): характеристика C+ из x_A = (N - Cu) * dx
     PA = (1.0 - Cu) * P_prev[-1] + Cu * P_prev[-2]
     VA = (1.0 - Cu) * V_prev[-1] + Cu * V_prev[-2]
     CPN = PA + rho * c * VA - fric * VA * abs(VA)
@@ -403,9 +378,7 @@ def _apply_characteristic_boundaries(P_prev, V_prev, P_new, V_new, t_next, dt, C
 
 
 def solve_lax_friedrichs(params, theta_func, tau_func, Cu=1.0):
-    """
-    Схема Лакса — Фридрихса (1-й порядок точности) с характеристическими ГУ.
-    """
+    """Схема Лакса — Фридрихса (1-й порядок точности)."""
     if not (0.0 < Cu <= 1.0):
         raise ValueError("Число Куранта должно быть в пределах (0, 1].")
 
@@ -446,7 +419,6 @@ def solve_lax_friedrichs(params, theta_func, tau_func, Cu=1.0):
         t_next = t[n + 1]
         Pn, Vn = P[n], V[n]
 
-        # Внутренние узлы по схеме Лакса — Фридрихса
         P[n + 1, 1:-1] = 0.5 * (Pn[:-2] + Pn[2:]) - 0.5 * Cu * rho * c * (Vn[2:] - Vn[:-2])
         V[n + 1, 1:-1] = (
             0.5 * (Vn[:-2] + Vn[2:])
@@ -482,9 +454,7 @@ def solve_lax_friedrichs(params, theta_func, tau_func, Cu=1.0):
 
 
 def solve_maccormack(params, theta_func, tau_func, Cu=1.0):
-    """
-    Схема Мак-Кормака (2-й порядок точности, предиктор — корректор) с характеристическими ГУ.
-    """
+    """Схема Мак-Кормака (2-й порядок точности, предиктор — корректор)."""
     if not (0.0 < Cu <= 1.0):
         raise ValueError("Число Куранта должно быть в пределах (0, 1].")
 
@@ -528,7 +498,7 @@ def solve_maccormack(params, theta_func, tau_func, Cu=1.0):
         t_next = t[n + 1]
         Pn, Vn = P[n], V[n]
 
-        # Предиктор (разность вперёд, i = 0 ... Nx - 1)
+        # Предиктор (разность вперёд)
         P_pred[:-1] = Pn[:-1] - Cu * rho * c * (Vn[1:] - Vn[:-1])
         V_pred[:-1] = (
             Vn[:-1]
@@ -538,7 +508,7 @@ def solve_maccormack(params, theta_func, tau_func, Cu=1.0):
         P_pred[-1] = Pn[-1]
         V_pred[-1] = Vn[-1]
 
-        # Корректор (разность назад, i = 1 ... Nx - 1)
+        # Корректор (разность назад)
         P[n + 1, 1:-1] = 0.5 * (
             Pn[1:-1] + P_pred[1:-1] - Cu * rho * c * (V_pred[1:-1] - V_pred[:-2])
         )
