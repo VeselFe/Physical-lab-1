@@ -1,0 +1,42 @@
+\section{Обезразмеривание уравнений и характерные масштабы}
+
+	Перед численным решением система уравнений гидроудара приводится к безразмерному виду. Это позволяет выявить характерные параметры задачи и улучшить обусловленность вычислений.
+
+	В качестве характерных масштабов выбираются:
+	\begin{itemize}
+		\item Характерная длина: \(L\) (длина трубы).
+		\item Характерная скорость: \(c\) (скорость звука в трубе).
+		\item Характерное время: \(T = L/c\) (время пробега волны).
+		\item Характерное давление: \(P_0\) (давление в резервуаре).
+		\item Характерная скорость потока: \(V_0\) (начальная скорость).
+	\end{itemize}
+
+	Введем безразмерные переменные:
+	\begin{equation}
+		\tilde{x} = \frac{x}{L}, \quad \tilde{t} = \frac{t}{T} = \frac{ct}{L}, \quad \tilde{P} = \frac{P}{P_0}, \quad \tilde{V} = \frac{V}{V_0}.
+	\end{equation}
+
+	Подставляя их в исходную систему \eqref{eq:waterhammer_pde}, получаем безразмерные уравнения:
+	\begin{equation}
+		\begin{cases}
+			\dfrac{\partial \tilde{P}}{\partial \tilde{t}} + \dfrac{V_0}{c} \dfrac{P_0}{\rho c^2} \cdot \rho c^2 \dfrac{\partial \tilde{V}}{\partial \tilde{x}} = 0, \\[10pt]
+			\dfrac{\partial \tilde{V}}{\partial \tilde{t}} + \dfrac{P_0}{V_0} \dfrac{1}{\rho c} \dfrac{\partial \tilde{P}}{\partial \tilde{x}} + \dfrac{\lambda L}{2D} \dfrac{V_0}{c} \tilde{V}|\tilde{V}| = 0.
+		\end{cases}
+	\end{equation}
+
+	Вводя безразмерные комплексы (числа подобия):
+	\begin{itemize}
+		\item Число Маха для волновых процессов: \(\mathrm{Ma} = \dfrac{V_0}{c} \ll 1\) (для воды в трубе \(\sim 10^{-3}\)).
+		\item Безразмерное трение: \(\Lambda = \dfrac{\lambda L}{2D}\).
+		\item Безразмерный перепад давления: \(\Pi = \dfrac{P_0}{\rho c V_0}\).
+	\end{itemize}
+
+	В итоге система принимает вид:
+	\begin{equation}
+		\begin{cases}
+			\dfrac{\partial \tilde{P}}{\partial \tilde{t}} + \Pi \cdot \mathrm{Ma}^2 \dfrac{\partial \tilde{V}}{\partial \tilde{x}} = 0, \\[10pt]
+			\dfrac{\partial \tilde{V}}{\partial \tilde{t}} + \dfrac{1}{\Pi} \dfrac{\partial \tilde{P}}{\partial \tilde{x}} + \Lambda \cdot \mathrm{Ma} \cdot \tilde{V}|\tilde{V}| = 0.
+		\end{cases}
+	\end{equation}
+
+	В численной реализации все расчеты ведутся в размерных величинах (СИ), однако анализ безразмерных параметров показывает, что условие устойчивости Куранта--Фридрихса--Леви \(\mathrm{Cu} = c \Delta t / \Delta x \le 1\) определяется именно скоростью звука \(c\), а не скоростью потока \(V_0\), что и учитывается при выборе шага по времени.

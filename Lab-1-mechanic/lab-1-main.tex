@@ -1,13 +1,23 @@
 \documentclass[a4paper,12pt]{article}
 
 \usepackage[left=20mm,right=15mm,top=20mm,bottom=20mm]{geometry}
-\usepackage{itmo-report}
+\usepackage{itmo-report-team-lab}
 \usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
 
 \lab{1}
 \variant{А4}
 \subject{Основы Физических Процессов}
 \studentGroup{P3232}
+\students{
+			Веселов Фёдор \\
+		 	Алиев Ильяс
+		 }
 \teacherName{Конев Н.В.}
 \reportYear{2026}
 
@@ -27,12 +37,19 @@
 \include{Пункт-2.tex}
 \include{Пункт-3.tex}
 
-\include{Методы-2.tex}
-\include{Методы-4.tex}
+\include{Проверка_численной_модели.tex}
 
-\section*{Вывод}
-\addcontentsline{toc}{section}{Вывод}
-Текст вывода...
+\include{Пункт-4.tex}
+\include{Пункт-5.tex}
+
+\include{Исследование-1.tex}
+\include{Исследование-2.tex}
+\include{Исследование-3.tex}
+\include{Исследование-4.tex}
+
+\include{Обезразмеривание.tex}
+
+\include{programm-report.tex}
 
 
 	
