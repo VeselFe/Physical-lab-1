@@ -1,42 +1,36 @@
-\section{Обезразмеривание уравнений и характерные масштабы}
+\section{Постановка задачи и физико-математическая модель}
 
-	Перед численным решением система уравнений гидроудара приводится к безразмерному виду. Это позволяет выявить характерные параметры задачи и улучшить обусловленность вычислений.
+Рассматривается одномерное нестационарное течение слабосжимаемой жидкости в упругом напорном трубопроводе длиной $L$, внутренним диаметром $D$ и толщиной стенки $e$ с модулем упругости материала $E$. В начале трубы ($x = 0$) расположен резервуар постоянного напора с избыточным давлением $P_0$, в конце ($x = L$) установлен шаровой кран и, при его наличии, воздушный колпак начального газового объёма $\mathcal{V}_{g0}$.
 
-	В качестве характерных масштабов выбираются:
-	\begin{itemize}
-		\item Характерная длина: \(L\) (длина трубы).
-		\item Характерная скорость: \(c\) (скорость звука в трубе).
-		\item Характерное время: \(T = L/c\) (время пробега волны).
-		\item Характерное давление: \(P_0\) (давление в резервуаре).
-		\item Характерная скорость потока: \(V_0\) (начальная скорость).
-	\end{itemize}
+Система уравнений сохранения массы и импульса имеет вид:
+\begin{equation}
+	\begin{cases}
+		\dfrac{\partial P}{\partial t} + \rho c^2 \dfrac{\partial V}{\partial x} = 0, \\[10pt]
+		\dfrac{\partial V}{\partial t} + \dfrac{1}{\rho} \dfrac{\partial P}{\partial x} + \dfrac{\lambda}{2D} V|V| = 0,
+	\end{cases}
+	\label{eq:waterhammer_pde}
+\end{equation}
+где $P(x,t)$ --- избыточное давление, $V(x,t)$ --- средняя по сечению скорость потока, $\rho$ --- плотность воды, $\lambda$ --- коэффициент гидравлического трения Дарси, а скорость распространения ударной волны $c$ определяется формулой Жуковского--Кортевега:
+\begin{equation}
+	c = \sqrt{\frac{K/\rho}{1 + \dfrac{K D}{E e}}}.
+\end{equation}
 
-	Введем безразмерные переменные:
-	\begin{equation}
-		\tilde{x} = \frac{x}{L}, \quad \tilde{t} = \frac{t}{T} = \frac{ct}{L}, \quad \tilde{P} = \frac{P}{P_0}, \quad \tilde{V} = \frac{V}{V_0}.
-	\end{equation}
+\subsection{Обезразмеривание и границы применимости}
 
-	Подставляя их в исходную систему \eqref{eq:waterhammer_pde}, получаем безразмерные уравнения:
-	\begin{equation}
-		\begin{cases}
-			\dfrac{\partial \tilde{P}}{\partial \tilde{t}} + \dfrac{V_0}{c} \dfrac{P_0}{\rho c^2} \cdot \rho c^2 \dfrac{\partial \tilde{V}}{\partial \tilde{x}} = 0, \\[10pt]
-			\dfrac{\partial \tilde{V}}{\partial \tilde{t}} + \dfrac{P_0}{V_0} \dfrac{1}{\rho c} \dfrac{\partial \tilde{P}}{\partial \tilde{x}} + \dfrac{\lambda L}{2D} \dfrac{V_0}{c} \tilde{V}|\tilde{V}| = 0.
-		\end{cases}
-	\end{equation}
+Выбирая в качестве характерных масштабов длину трубы $L$, волновое время $T_* = L/c$, начальную скорость $V_0$ и жуковский скачок давления $P_* = \rho c V_0$, введём безразмерные переменные:
+\begin{equation}
+	\tilde{x} = \frac{x}{L}, \qquad \tilde{t} = \frac{t}{L/c}, \qquad \tilde{V} = \frac{V}{V_0}, \qquad \Delta\tilde{P} = \frac{P - P_0}{\rho c V_0}.
+\end{equation}
+В безразмерной форме система \eqref{eq:waterhammer_pde} принимает вид:
+\begin{equation}
+	\frac{\partial \Delta\tilde{P}}{\partial \tilde{t}} + \frac{\partial \tilde{V}}{\partial \tilde{x}} = 0, \qquad
+	\frac{\partial \tilde{V}}{\partial \tilde{t}} + \frac{\partial \Delta\tilde{P}}{\partial \tilde{x}} + \Pi_{\mathrm{fric}}\,\tilde{V}|\tilde{V}| = 0, \qquad
+	\Pi_{\mathrm{fric}} = \frac{\lambda L}{2D}\frac{V_0}{c}.
+\end{equation}
 
-	Вводя безразмерные комплексы (числа подобия):
-	\begin{itemize}
-		\item Число Маха для волновых процессов: \(\mathrm{Ma} = \dfrac{V_0}{c} \ll 1\) (для воды в трубе \(\sim 10^{-3}\)).
-		\item Безразмерное трение: \(\Lambda = \dfrac{\lambda L}{2D}\).
-		\item Безразмерный перепад давления: \(\Pi = \dfrac{P_0}{\rho c V_0}\).
-	\end{itemize}
-
-	В итоге система принимает вид:
-	\begin{equation}
-		\begin{cases}
-			\dfrac{\partial \tilde{P}}{\partial \tilde{t}} + \Pi \cdot \mathrm{Ma}^2 \dfrac{\partial \tilde{V}}{\partial \tilde{x}} = 0, \\[10pt]
-			\dfrac{\partial \tilde{V}}{\partial \tilde{t}} + \dfrac{1}{\Pi} \dfrac{\partial \tilde{P}}{\partial \tilde{x}} + \Lambda \cdot \mathrm{Ma} \cdot \tilde{V}|\tilde{V}| = 0.
-		\end{cases}
-	\end{equation}
-
-	В численной реализации все расчеты ведутся в размерных величинах (СИ), однако анализ безразмерных параметров показывает, что условие устойчивости Куранта--Фридрихса--Леви \(\mathrm{Cu} = c \Delta t / \Delta x \le 1\) определяется именно скоростью звука \(c\), а не скоростью потока \(V_0\), что и учитывается при выборе шага по времени.
+Для однофазной модели используются следующие условия применимости:
+\begin{itemize}
+	\item существование начального стационарного течения: $\Delta P_0 = P(L, 0) - P_{\mathrm{out}} = P_0 - \dfrac{\lambda L}{D}\dfrac{\rho V_0^2}{2} - P_{\mathrm{out}} > 0$;
+	\item отсутствие разрыва сплошности (кавитации): $P(x, t) + P_{\mathrm{atm}} > P_{\mathrm{vap}} \approx 2300\text{ Па}$;
+	\item отсутствие обратного течения и подсоса воздуха при открытом кране ($\tau > 0$): $P(L, t) \ge P_{\mathrm{out}}$.
+\end{itemize}
