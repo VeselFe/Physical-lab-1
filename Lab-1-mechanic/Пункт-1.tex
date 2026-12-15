@@ -1,18 +1,5 @@
 \section{Вывод уравнений вдоль характеристик и инвариантов Римана}
 
-	Одномерное нестационарное течение слабосжимаемой жидкости в упругой трубе описывается гиперболической системой уравнений в частных производных:
-	\begin{equation}
-		\begin{cases}
-			\dfrac{\partial P}{\partial t} + \rho c^2 \dfrac{\partial V}{\partial x} = 0, \\[10pt]
-			\dfrac{\partial V}{\partial t} + \dfrac{1}{\rho} \dfrac{\partial P}{\partial x} + \dfrac{\lambda}{2D} V|V| = 0,
-		\end{cases}
-		\label{eq:waterhammer_pde}
-	\end{equation}
-	где $P(x,t)$ --- давление, $V(x,t)$ --- средняя по сечению скорость потока, $\rho$ --- плотность жидкости, $\lambda$ --- коэффициент гидравлического трения Дарси, $D$ --- внутренний диаметр трубы, $c$ --- скорость распространения ударной волны:
-	\begin{equation}
-		c = \sqrt{\frac{K/\rho}{1 + \dfrac{K D}{E e}}}.
-	\end{equation}
-	
 	Для приведения системы \eqref{eq:waterhammer_pde} к характеристической форме умножим второе уравнение на множитель $\pm \rho c$ и сложим с первым:
 	\begin{equation}
 		\left(\frac{\partial P}{\partial t} \pm \rho c \frac{\partial V}{\partial t}\right) + \left(\rho c^2 \frac{\partial V}{\partial x} \pm c \frac{\partial P}{\partial x}\right) \pm \frac{\rho c \lambda}{2D} V|V| = 0.
@@ -98,5 +85,5 @@
 	\begin{figure}[htbp]
 		\centering
 		\includegraphics[width=\textwidth]{img/02_characteristics_left.png}
-		\caption{распространение и отражение волн.}
+		\caption{Изменение давления \(\Delta P(x,t)\) и отражения волны от резервуара и крана.}
 	\end{figure}
