@@ -1,0 +1,291 @@
+% Сборка: latexmk -xelatex presentation.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\IfFontExistsTF{Noto Sans}
+{\setsansfont{Noto Sans}}
+{\setsansfont{DejaVu Sans}}
+
+\usetheme{default}
+\definecolor{Ink}{HTML}{17324D}
+\setbeamercolor{structure}{fg=Ink}
+\setbeamercolor{frametitle}{fg=Ink}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\hfill\insertframenumber/\inserttotalframenumber\hspace{1em}\vspace{0.5em}%
+}
+
+% Если рисунок отсутствует, сборка продолжится с указанием его имени.
+\newcommand{\plotimage}[2][0.52\textheight]{%
+	\IfFileExists{img/#2}{%
+		\includegraphics[width=\linewidth,height=#1,keepaspectratio]{img/#2}%
+	}{%
+		\fbox{\parbox[c][#1][c]{0.80\linewidth}{%
+				\centering Файл рисунка\\[0.4em]\texttt{\detokenize{img/#2}}%
+		}}%
+	}%
+}
+
+\title{Гидроудар в водопроводе}
+\subtitle{Лабораторная работа № 1, вариант А4}
+\author{Фёдор Веселов \newline Ильяс Алиев}
+\institute{Университет ИТМО \\ Группа P3232}
+\date{2026}
+
+\begin{document}
+	
+	% 1. Вопрос исследования
+	\begin{frame}
+		\titlepage
+	\end{frame}
+	
+	% 2. Модель и характерные масштабы
+	\begin{frame}{Что определяет силу гидроудара}
+		При закрытии крана поток тормозится. Волна повышения давления
+		идёт к резервуару и возвращается к крану волной разрежения.
+		
+		\[
+		P_t+\rho c^2 V_x=0,
+		\qquad
+		V_t+\frac{1}{\rho}P_x+\frac{\lambda}{2D}V|V|=0.
+		\]
+		
+		\begin{itemize}
+			\item Резервуар: \(P(0,t)=P_0\). У крана расход зависит от открытия
+			и перепада давления.
+			\item Масштабы: \(L\) для длины, \(L/c\) для времени,
+			\(V_0\) для скорости и \(\rho cV_0\) для изменения давления.
+			\item Возврат первой отражённой волны: \(2L/c\).
+			Главное отношение в опыте: \(T_{\mathrm{close}}/(2L/c)\).
+		\end{itemize}
+		
+		\small
+		Граница однофазной модели: абсолютное давление должно оставаться
+		выше давления насыщенного пара.
+	\end{frame}
+	
+	% 3. Алгоритм
+	\begin{frame}{Как рассчитывали давление}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.41\textwidth}
+				\textbf{Внутри трубы}
+				
+				\smallskip
+				При \(\lambda=0\) вдоль характеристик \(dx/dt=\pm c\)
+				сохраняются величины \(P\pm\rho cV\).
+				
+				\smallskip
+				При \(\mathrm{Cu}=c\Delta t/\Delta x=1\)
+				основания характеристик попадают в узлы сетки.
+				
+				\medskip
+				\textbf{У крана}
+				
+				\smallskip
+				Давление на новом шаге находится методом Ньютона
+				из характеристики и баланса расходов.
+			\end{column}
+			\begin{column}{0.56\textwidth}
+				\centering
+				\plotimage[0.53\textheight]{02_characteristics_left.png}
+				
+				\smallskip
+				\footnotesize
+				Диаграмма \((x,t)\) показывает ход и отражения волны.
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% 4. Сходимость
+	\begin{frame}{Верификация: порядок сходимости}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{0.60\textwidth}
+				\centering
+				\plotimage[0.58\textheight]{01_numerical_left.png}
+			\end{column}
+			\begin{column}{0.37\textwidth}
+				\textbf{Наклоны на графике}
+				\[
+				\begin{aligned}
+					p_{\text{характеристики}} &\approx 0{,}98,\\
+					p_{\text{Лакс--Фридрихс}} &\approx 0{,}94,\\
+					p_{\text{Мак-Кормак}} &\approx 1{,}84.
+				\end{aligned}
+				\]
+				
+				\small
+				Наклон оценивается по зависимости ошибки от шага
+				в логарифмических координатах. При уменьшении шага
+				вдвое метод второго порядка даёт примерно
+				четырёхкратное уменьшение ошибки на гладком решении.
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% 5. Физические контрольные величины
+	\begin{frame}{Верификация: скачок, период и энергия}
+		\centering
+		\plotimage[0.49\textheight]{02_invariants.png}
+		
+		\medskip
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\small
+				\textbf{Слева.} При быстром закрытии без трения
+				давление у крана колеблется между уровнями
+				\(\Delta P=\pm\rho cV_0\).
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\small
+				\textbf{Справа.} Относительное изменение энергии
+				сравнивается для трёх численных схем.
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\small
+		В отдельном контрольном прогоне относительная ошибка скачка
+		составила \(1{,}8\cdot10^{-16}\), а измеренный период
+		совпал с \(4L/c\approx1{,}55073\)~с до указанной точности.
+	\end{frame}
+	
+	% 6. Разрыв и число Куранта
+	\begin{frame}{Как схемы переносят фронт волны}
+		\centering
+		\plotimage[0.47\textheight]{fronts.png}
+		
+		\medskip
+		\raggedright
+		\begin{itemize}
+			\item При \(\mathrm{Cu}=1\) фронты трёх схем совпадают
+			в масштабе рисунка.
+			\item При \(\mathrm{Cu}=0{,}5\) Лакс--Фридрихс сильнее
+			размывает фронт. Метод характеристик с линейной
+			интерполяцией тоже даёт размытие.
+			\item Мак-Кормак сохраняет более крутой переход,
+			но создаёт выброс за фронтом.
+		\end{itemize}
+	\end{frame}
+	
+	% 7. Стык материалов
+	\begin{frame}{Составная труба: выбор интерполяции}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{0.60\textwidth}
+				\centering
+				\plotimage[0.56\textheight]{05_numerical_right.png}
+			\end{column}
+			\begin{column}{0.37\textwidth}
+				\begin{itemize}
+					\item Из-за разных скоростей волны на общей сетке
+					\(\mathrm{Cu}\) различается по участкам.
+					\item На стыке согласуются давление и объёмный расход.
+					\item Кубическая интерполяция лучше сохраняет крутизну
+					фронта, но даёт выбросы вблизи разрывов.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% 8
+	\begin{frame}{Ньютон против простой итерации}
+		Для крана без воздушного колпака решаем уравнение
+		\[
+		F(P)=\frac{C_P-P}{\rho c}
+		-K_v\sqrt{P-P_{\mathrm{out}}}=0.
+		\]
+		
+		Оба метода стартовали с одного давления.
+		Требуемая невязка: \(\lvert F(P)\rvert<10^{-8}\)~м/с.
+		
+		\medskip
+		\begin{tabular}{@{}ll@{}}
+			\textbf{Метод} & \textbf{Результат} \\
+			\hline
+			Ньютон & 7 итераций, невязка \(1{,}77\cdot10^{-9}\)~м/с \\
+			Простая итерация & За 10 шагов допуск не достигнут \\
+		\end{tabular}
+		
+		\medskip
+		В этом прогоне простая итерация чередовала два значения
+		давления. В найденном корне \(\lvert\Phi'(P_*)\rvert>1\),
+		что объясняет отсутствие локальной сходимости.
+	\end{frame}
+	
+	% 9. Прямой и непрямой гидроудар
+	\begin{frame}{Как время и закон закрытия меняют пик}
+		\centering
+		\plotimage[0.48\textheight]{closing.png}
+		
+		\medskip
+		\raggedright
+		\begin{itemize}
+			\item При \(T_{\mathrm{close}}/(2L/c)\lesssim1\) скачок
+			в показанной серии близок к \(\rho cV_0\).
+			\item При более медленном закрытии отражённая волна успевает
+			вернуться к крану до его полного закрытия, и пик падает.
+			\item В показанном режиме двухступенчатый закон даёт меньший
+			пик. Кривые для \(\lambda=0\) и \(0{,}02\) близки.
+		\end{itemize}
+	\end{frame}
+	
+	% 10. Поиск закона закрытия
+	\begin{frame}{Оптимизация закона закрытия}
+		\centering
+		\plotimage[0.46\textheight]{valves.png}
+		
+		\medskip
+		\raggedright
+		\begin{itemize}
+			\item Время закрытия фиксировано: \(2\)~с. Закон поворота
+			ручки задан пятью узлами, включая открытое и закрытое положения.
+			\item По графику \(P_{\max}/P_0\approx1{,}50\) при равномерном
+			закрытии, \(1{,}34\) для начального профиля и \(1{,}30\)
+			после поиска.
+		\end{itemize}
+		
+		\small
+		Это результат показанной серии. Для проверки зависимости от начального
+		приближения нужны повторные запуски с разными стартовыми профилями.
+	\end{frame}
+	
+	% 11. Подбор колпака
+	\begin{frame}{Воздушный колпак: порог допустимости}
+		\centering
+		\plotimage[0.44\textheight]{vessel.png}
+		
+		\medskip
+		\raggedright
+		\begin{itemize}
+			\item Газ в колпаке сжимается по закону
+			\(P_{\mathrm{abs}}V_g^\gamma=\mathrm{const}\).
+			\item Целевое условие: \(P_{\max}/P_0\le1{,}5\).
+			На графике пересечение порога находится между 10 и 15~л.
+			\item Отметка \(14{,}01\)~л относится к показанной серии.
+			Для подтверждения минимума этот прогон нужно воспроизвести.
+		\end{itemize}
+	\end{frame}
+	
+	% 12. Три вывода и ссылки
+	\begin{frame}{Выводы}
+		\begin{enumerate}
+			\item Формула Жуковского и период \(4L/c\) воспроизведены
+			в контрольном прогоне.
+			\item При дробном числе Куранта виден компромисс между
+			размыванием фронта и осцилляциями у разрыва.
+			\item В рассмотренной серии увеличение времени закрытия
+			сверх \(2L/c\) снижает пик. Закон закрытия и объём
+			колпака следует подбирать для конкретного режима.
+		\end{enumerate}
+		
+		\vfill
+		\small
+		\href{https://github.com/Ilyas-Aliev/hydro/tree/main}
+		{\textbf{Программа расчёта на GitHub}}
+		\qquad
+	\end{frame}
+	
+	
+\end{document}
