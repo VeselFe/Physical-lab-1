@@ -1,41 +1,37 @@
 \babel@toc {russian}{}\relax 
 \contentsline {section}{Задание}{2}{section*.1}%
-\contentsline {section}{\numberline {1}Вывод уравнений вдоль характеристик и инвариантов Римана}{3}{section.1}%
-\contentsline {subsection}{\numberline {1.1}Численная схема метода характеристик на сетке $\Delta x = c\,\Delta t$}{4}{subsection.1.1}%
-\contentsline {paragraph}{Внутренние узлы ($1 \le i \le N-1$).}{4}{section*.2}%
-\contentsline {paragraph}{Левая граница ($i = 0$, напорный резервуар).}{4}{section*.3}%
-\contentsline {paragraph}{Правая граница ($i = N$, кран / воздушный колпак).}{4}{section*.4}%
-\contentsline {section}{\numberline {2}Сравнительные конечно-разностные схемы: \newline Лакса"=Фридрихса и Мак"=Кормака}{6}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Схема Лакса--Фридрихса (первый порядок точности)}{6}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Схема Мак-Кормака (второй порядок точности)}{6}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Граничные условия для разностных схем}{7}{subsection.2.3}%
-\contentsline {section}{\numberline {3}Нелинейные граничные условия на кране и в воздушном колпаке}{8}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Граничное условие на шаровом кране без колпака}{8}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Узел с воздушным колпаком перед краном}{8}{subsection.3.2}%
-\contentsline {section}{\numberline {4}Проверка численной модели}{10}{section.4}%
-\contentsline {paragraph}{Порядок сходимости.}{10}{section*.5}%
-\contentsline {paragraph}{Скачок давления и период колебаний.}{11}{section*.6}%
-\contentsline {paragraph}{Сохранение энергии.}{11}{section*.7}%
-\contentsline {section}{\numberline {5}Оптимизация закона закрытия крана}{13}{section.5}%
-\contentsline {section}{\numberline {6}Поиск минимального объёма воздушного колпака}{14}{section.6}%
-\contentsline {section}{\numberline {7}Исследование 1: Сравнение фронта волны в трёх схемах}{15}{section.7}%
-\contentsline {section}{\numberline {8}Исследовани 2: Расчёт составного трубопровода из разнородных материалов}{16}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Невозможность соблюдения единичного числа Куранта и интерполяция на характеристиках}{16}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Влияние степени интерполяции и шага сетки на численное размывание}{16}{subsection.8.2}%
-\contentsline {section}{\numberline {9}Исследование 3: Ньютон против простой итерации}{19}{section.9}%
-\contentsline {paragraph}{Метод простой итерации.}{19}{section*.8}%
-\contentsline {paragraph}{Метод Ньютона.}{19}{section*.9}%
-\contentsline {paragraph}{Вывод.}{19}{section*.10}%
-\contentsline {section}{\numberline {10}Исследование 4: Зависимость от начального приближения и наличие локальных минимумов}{20}{section.10}%
-\contentsline {section}{\numberline {11}Обезразмеривание уравнений и характерные масштабы}{21}{section.11}%
-\contentsline {section}{\numberline {12}Постановка задачи и физико-математическая модель}{22}{section.12}%
-\contentsline {subsection}{\numberline {12.1}Обезразмеривание и границы применимости}{22}{subsection.12.1}%
-\contentsline {section}{\numberline {13}Численные методы решения}{22}{section.13}%
-\contentsline {subsection}{\numberline {13.1}Метод характеристик на сетке $\Delta x = c\,\Delta t$}{22}{subsection.13.1}%
-\contentsline {subsection}{\numberline {13.2}Сравнительные конечно-разностные схемы}{23}{subsection.13.2}%
-\contentsline {subsection}{\numberline {13.3}Нелинейные граничные условия и метод Ньютона}{23}{subsection.13.3}%
-\contentsline {section}{\numberline {14}Верификация и результаты численных экспериментов}{24}{section.14}%
-\contentsline {subsection}{\numberline {14.1}Обязательные проверки корректности}{24}{subsection.14.1}%
-\contentsline {subsection}{\numberline {14.2}Сравнение схем и составная труба из разных материалов}{24}{subsection.14.2}%
-\contentsline {subsection}{\numberline {14.3}Влияние времени и способа закрытия крана.}{24}{subsection.14.3}%
-\contentsline {section}{Выводы}{24}{section*.11}%
+\contentsline {paragraph}{Методы.}{4}{section*.7}%
+\contentsline {paragraph}{Физика.}{4}{section*.8}%
+\contentsline {section}{\numberline {1}Постановка задачи и физико-математическая модель}{6}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Обезразмеривание и границы применимости}{6}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Вывод уравнений вдоль характеристик и инвариантов Римана}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Численная схема метода характеристик на сетке $\Delta x = c\,\Delta t$}{7}{subsection.2.1}%
+\contentsline {paragraph}{Внутренние узлы ($1 \le i \le N-1$).}{8}{section*.12}%
+\contentsline {paragraph}{Левая граница ($i = 0$, напорный резервуар).}{8}{section*.13}%
+\contentsline {paragraph}{Правая граница ($i = N$, кран / воздушный колпак).}{8}{section*.14}%
+\contentsline {section}{\numberline {3}Сравнительные конечно-разностные схемы: \newline Лакса"=Фридрихса и Мак"=Кормака}{10}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Схема Лакса--Фридрихса (первый порядок точности)}{10}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Схема Мак-Кормака (второй порядок точности)}{10}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Граничные условия для разностных схем}{11}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Нелинейные граничные условия на кране и в воздушном колпаке}{12}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Граничное условие на шаровом кране без колпака}{12}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Узел с воздушным колпаком перед краном}{12}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Проверка численной модели}{14}{section.5}%
+\contentsline {paragraph}{Порядок сходимости.}{14}{section*.15}%
+\contentsline {paragraph}{Скачок давления и период колебаний.}{14}{section*.16}%
+\contentsline {paragraph}{Сохранение энергии.}{15}{section*.17}%
+\contentsline {section}{\numberline {6}Оптимизация закона закрытия крана}{16}{section.6}%
+\contentsline {section}{\numberline {7}Поиск минимального объёма воздушного колпака}{17}{section.7}%
+\contentsline {section}{\numberline {8}Исследование 1: Сравнение фронта волны в трёх схемах}{18}{section.8}%
+\contentsline {section}{\numberline {9}Исследование 2: Расчёт составного трубопровода из разнородных материалов}{19}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Невозможность соблюдения единичного числа Куранта и интерполяция на характеристиках}{19}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Влияние степени интерполяции и шага сетки на численное размывание}{19}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Исследование 3: Ньютон против простой итерации}{21}{section.10}%
+\contentsline {paragraph}{Метод простой итерации.}{21}{section*.18}%
+\contentsline {paragraph}{Метод Ньютона.}{21}{section*.19}%
+\contentsline {paragraph}{Численное сравнение.}{21}{section*.20}%
+\contentsline {section}{\numberline {11}Исследование 4: Зависимость от начального приближения}{22}{section.11}%
+\contentsline {section}{\numberline {12}Влияние материала трубы и закрытия крана}{23}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Сравнение стали и полиэтилена}{23}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Влияние времени и способа закрытия крана}{23}{subsection.12.2}%
+\contentsline {section}{Выводы}{24}{section*.21}%

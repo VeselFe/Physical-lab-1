@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.4.23)  15 DEC 2026 03:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.4.23)  15 DEC 2026 03:47
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -627,12 +627,13 @@ File: l3backend-pdftex.def 2026-02-18 L3 backend support: PDF output (pdfTeX)
 (./lab-1-main.aux
 Package babel Info: 'russian' activates 'russian' shorthands.
 (babel)             Reported on input line 8.
- (./Пункт-1.aux) (./Пункт-2.aux) (./Пункт-3.aux) (./Провер
-ка_численной_модели.aux) (./Пункт-4.aux) (./Пункт-5.
-aux) (./Исследование-1.aux)
+ (./Условие-лабораторной-А4.aux)
+(./Обезразмеривание.aux) (./Пункт-1.aux)
+(./Пункт-2.aux) (./Пункт-3.aux)
+(./Проверка_численной_модели.aux) (./Пункт-4.aux)
+(./Пункт-5.aux) (./Исследование-1.aux)
 (./Исследование-2.aux) (./Исследование-3.aux)
-(./Исследование-4.aux) (./Обезразмеривание.aux)
-(./programm-report.aux))
+(./Исследование-4.aux) (./programm-report.aux))
 \openout1 = `lab-1-main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 24.
@@ -719,7 +720,7 @@ Package hyperref Info: Link coloring OFF on input line 24.
 \@outlinefile=\write3
 \openout3 = `lab-1-main.out'.
 
-<C:/texlive/TemplateImages/ITMO.png, id=128, 115.18031pt x 50.43843pt>
+<C:/texlive/TemplateImages/ITMO.png, id=104, 115.18031pt x 50.43843pt>
 File: C:/texlive/TemplateImages/ITMO.png Graphic file (type png)
 <use C:/texlive/TemplateImages/ITMO.png>
 Package pdftex.def Info: C:/texlive/TemplateImages/ITMO.png  used on input line
@@ -749,44 +750,60 @@ been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.29 \newpage
-              [1] [2]
-\openout2 = `Пункт-1.aux'.
+              [1]
+\openout2 = `Условие-лабораторной-А4.aux'.
 
- (./Пункт-1.tex [3
+ (./Условие-лабораторной-А4.tex [2
 
 ]
+[3] [4]) [5]
+\openout2 = `Обезразмеривание.aux'.
+
+ (./Обезразмеривание.tex) [6
+
+
+
+]
+\openout2 = `Пункт-1.aux'.
+
+ (./Пункт-1.tex
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 57.
+(hyperref)                removing `math shift' on input line 44.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\Delta' on input line 57.
+(hyperref)                removing `\Delta' on input line 44.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\leavevmode@ifvmode' on input line 57.
+(hyperref)                removing `\leavevmode@ifvmode' on input line 44.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                \kern 1.95827pt
-(hyperref)                removed on input line 57.
+(hyperref)                removed on input line 44.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\Delta' on input line 57.
+(hyperref)                removing `\Delta' on input line 44.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 57.
+(hyperref)                removing `math shift' on input line 44.
 
-<img/02_characteristics_left.png, id=208, 386.54126pt x 270.90926pt>
+[7
+
+
+
+]
+<img/02_characteristics_left.png, id=216, 386.54126pt x 270.90926pt>
 File: img/02_characteristics_left.png Graphic file (type png)
 <use img/02_characteristics_left.png>
-Package pdftex.def Info: img/02_characteristics_left.png  used on input line 10
-0.
+Package pdftex.def Info: img/02_characteristics_left.png  used on input line 87
+.
 (pdftex.def)             Requested size: 497.92325pt x 348.97833pt.
-) [4] [5 <./img/02_characteristics_left.png>]
+) [8] [9 <./img/02_characteristics_left.png>]
 \openout2 = `Пункт-2.aux'.
 
  (./Пункт-2.tex
@@ -795,37 +812,33 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `\newline' on input line 1.
 
 
-Overfull \hbox (2.46362pt too wide) in paragraph at lines 36--37
+Overfull \hbox (2.46362pt too wide) in paragraph at lines 38--39
 \T2A/cmr/m/n/12 ���-��-�� ���-��� ��-����-��-��-�� ����-��-��-��� ���-�� ���-��
 ����� ��-�� <<���������--���������>>: 
  []
 
-[6
+[10
 
 
 
-]) [7]
+]) [11]
 \openout2 = `Пункт-3.aux'.
 
- (./Пункт-3.tex [8
+ (./Пункт-3.tex [12
 
 
 
-]) [9]
+]) [13]
 \openout2 = `Проверка_численной_модели.aux'.
 
 
 (./Проверка_численной_модели.tex
-<img/01_numerical_left.png, id=277, 359.69812pt x 260.172pt>
+<img/01_numerical_left.png, id=283, 359.69812pt x 260.172pt>
 File: img/01_numerical_left.png Graphic file (type png)
 <use img/01_numerical_left.png>
 Package pdftex.def Info: img/01_numerical_left.png  used on input line 37.
-(pdftex.def)             Requested size: 497.92325pt x 360.15723pt.
- [10
+(pdftex.def)             Requested size: 248.96162pt x 180.07861pt.
 
-
-
- <./img/01_numerical_left.png>]
 
 LaTeX Warning: Command \cyrch invalid in math mode on input line 51.
 
@@ -866,11 +879,17 @@ LaTeX Warning: Command \cyrr invalid in math mode on input line 72.
 
 Missing character: There is no � in font cmr8!
 Missing character: There is no � in font cmr8!
-<img/02_invariants.png, id=288, 722.7pt x 256.45526pt>
+[14
+
+
+
+ <./img/01_numerical_left.png>]
+<img/02_invariants.png, id=297, 722.7pt x 256.45526pt>
 File: img/02_invariants.png Graphic file (type png)
 <use img/02_invariants.png>
 Package pdftex.def Info: img/02_invariants.png  used on input line 86.
 (pdftex.def)             Requested size: 497.92325pt x 176.69212pt.
+
 
 LaTeX Warning: Command \cyrt invalid in math mode on input line 96.
 
@@ -879,7 +898,7 @@ LaTeX Warning: Command \cyrr invalid in math mode on input line 96.
 
 Missing character: There is no � in font cmr8!
 Missing character: There is no � in font cmr8!
-) [11 <./img/02_invariants.png>] [12]
+) [15 <./img/02_invariants.png>]
 \openout2 = `Пункт-4.aux'.
 
  (./Пункт-4.tex
@@ -893,7 +912,11 @@ File: img/valves.png Graphic file (type png)
 <use img/valves.png>
 Package pdftex.def Info: img/valves.png  used on input line 26.
 (pdftex.def)             Requested size: 497.92325pt x 174.13136pt.
-) [13
+LaTeX Font Info:    Trying to load font information for T2A+cmtt on input line 
+41.
+(c:/texlive/2026/texmf-dist/tex/latex/cyrillic/t2acmtt.fd
+File: t2acmtt.fd 2001/08/11 v1.0a Computer Modern Cyrillic font definitions
+)) [16
 
 
 
@@ -901,12 +924,12 @@ Package pdftex.def Info: img/valves.png  used on input line 26.
 \openout2 = `Пункт-5.aux'.
 
  (./Пункт-5.tex
-<img/vessel.png, id=314, 722.7pt x 249.02177pt>
+<img/vessel.png, id=315, 722.7pt x 249.02177pt>
 File: img/vessel.png Graphic file (type png)
 <use img/vessel.png>
 Package pdftex.def Info: img/vessel.png  used on input line 9.
 (pdftex.def)             Requested size: 348.54475pt x 120.09904pt.
-) [14
+) [17
 
 
 
@@ -915,12 +938,12 @@ Package pdftex.def Info: img/vessel.png  used on input line 9.
 
 
 (./Исследование-1.tex
-<img/fronts.png, id=322, 722.7pt x 242.00125pt>
+<img/fronts.png, id=323, 722.7pt x 242.00125pt>
 File: img/fronts.png Graphic file (type png)
 <use img/fronts.png>
 Package pdftex.def Info: img/fronts.png  used on input line 11.
 (pdftex.def)             Requested size: 497.92325pt x 166.73361pt.
-) [15
+) [18
 
 
 
@@ -928,42 +951,65 @@ Package pdftex.def Info: img/fronts.png  used on input line 11.
 \openout2 = `Исследование-2.aux'.
 
 
-(./Исследование-2.tex [16
+(./Исследование-2.tex
+Overfull \hbox (2.51231pt too wide) in paragraph at lines 1--1
+[]\T2A/cmr/bx/n/17.28 ������������ 2: ���-��� ��-����-��-�� ���-��-���-��-�� ��
+ ���-
+ []
+
+[19
 
 
 
 ]
-Overfull \hbox (23.65616pt too wide) in paragraph at lines 43--45
-\T2A/cmr/m/n/12 ��-��-��-�� ��-��-��-�� ������-�� �� ��-��-�� ��-��� ($\OML/cm
-m/m/it/12 x[]; x[]; x[]; x[]$ \T2A/cmr/m/n/12 ��� $\OML/cmm/m/it/12 x[]$ \T2A/c
-mr/m/n/12 � $\OML/cmm/m/it/12 x[]; x[]; x[]; x[]$
- []
-
-<img/05_numerical_right.png, id=340, 360.11108pt x 260.172pt>
+<img/05_numerical_right.png, id=343, 360.11108pt x 260.172pt>
 File: img/05_numerical_right.png Graphic file (type png)
 <use img/05_numerical_right.png>
-Package pdftex.def Info: img/05_numerical_right.png  used on input line 52.
-(pdftex.def)             Requested size: 497.92325pt x 359.75229pt.
-) [17] [18 <./img/05_numerical_right.png>]
+Package pdftex.def Info: img/05_numerical_right.png  used on input line 64.
+(pdftex.def)             Requested size: 423.2378pt x 305.79343pt.
+
+
+LaTeX Warning: Command \CYRP invalid in math mode on input line 68.
+
+
+LaTeX Warning: Command \CYRN invalid in math mode on input line 68.
+
+
+LaTeX Warning: Command \CYRD invalid in math mode on input line 68.
+
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+
+LaTeX Warning: Command \CYRP invalid in math mode on input line 68.
+
+
+LaTeX Warning: Command \CYRN invalid in math mode on input line 68.
+
+
+LaTeX Warning: Command \CYRD invalid in math mode on input line 68.
+
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+) [20 <./img/05_numerical_right.png>]
 \openout2 = `Исследование-3.aux'.
 
  (./Исследование-3.tex)
-[19
+[21
 
 
 
 ]
 \openout2 = `Исследование-4.aux'.
 
- (./Исследование-4.tex) [20
+ (./Исследование-4.tex
+Overfull \hbox (0.35588pt too wide) in paragraph at lines 3--9
+\T2A/cmr/m/n/12 ���-��-��-���-��� ��-����-��� � ��-���-��� ��-���. ��-��-��� ��
+�-��-��� ��-��-��� �� ��-��, ��-��� �����-
+ []
 
-
-
-]
-\openout2 = `Обезразмеривание.aux'.
-
-
-(./Обезразмеривание.tex) [21
+) [22
 
 
 
@@ -971,96 +1017,67 @@ Package pdftex.def Info: img/05_numerical_right.png  used on input line 52.
 \openout2 = `programm-report.aux'.
 
  (./programm-report.tex
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 43.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\Delta' on input line 43.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\leavevmode@ifvmode' on input line 43.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                \kern 1.95827pt
-(hyperref)                removed on input line 43.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\Delta' on input line 43.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 43.
-
-[22
-
-
-
-]
-Overfull \hbox (52.71065pt too wide) detected at line 83
-[]
- []
-
-
-Overfull \hbox (68.54607pt too wide) in paragraph at lines 104--116
- [][] 
- []
-
-[23]
-<img/closing.png, id=412, 722.7pt x 270.90926pt>
+<img/06_characteristics_right.png, id=369, 339.04955pt x 270.90926pt>
+File: img/06_characteristics_right.png Graphic file (type png)
+<use img/06_characteristics_right.png>
+Package pdftex.def Info: img/06_characteristics_right.png  used on input line 1
+3.
+(pdftex.def)             Requested size: 224.06393pt x 179.03214pt.
+<img/closing.png, id=371, 722.7pt x 270.90926pt>
 File: img/closing.png Graphic file (type png)
 <use img/closing.png>
-Package pdftex.def Info: img/closing.png  used on input line 131.
-(pdftex.def)             Requested size: 497.92325pt x 186.65062pt.
- [24]) [25 <./img/closing.png>] (./lab-1-main.aux (./Пункт-1.aux)
+Package pdftex.def Info: img/closing.png  used on input line 24.
+(pdftex.def)             Requested size: 423.2378pt x 158.65282pt.
+ [23
+
+
+
+ <./img/06_characteristics_right.png> <./img/closing.png>]) [24
+
+] (./lab-1-main.aux
+(./Условие-лабораторной-А4.aux)
+(./Обезразмеривание.aux) (./Пункт-1.aux)
 (./Пункт-2.aux) (./Пункт-3.aux)
 (./Проверка_численной_модели.aux) (./Пункт-4.aux)
 (./Пункт-5.aux) (./Исследование-1.aux)
 (./Исследование-2.aux) (./Исследование-3.aux)
-(./Исследование-4.aux) (./Обезразмеривание.aux)
-(./programm-report.aux))
+(./Исследование-4.aux) (./programm-report.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
  ***********
 Package rerunfilecheck Info: File `lab-1-main.out' has not changed.
-(rerunfilecheck)             Checksum: F49C4322005E865B5264986E81D23EC1;12835.
+(rerunfilecheck)             Checksum: CA0C8BF504CD885FAB541E2EF901056D;10233.
  ) 
 Here is how much of TeX's memory you used:
- 14204 strings out of 467349
- 222178 string characters out of 5419862
- 669593 words of memory out of 5000000
- 42877 multiletter control sequences out of 15000+600000
- 646895 words of font info for 91 fonts, out of 8000000 for 9000
+ 14223 strings out of 467349
+ 224198 string characters out of 5419862
+ 665386 words of memory out of 5000000
+ 42905 multiletter control sequences out of 15000+600000
+ 644439 words of font info for 83 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,12n,79p,1624b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,12n,79p,873b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><c:/tex
 live/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2026
 /texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb><c:/texlive/2026/texmf-di
 st/fonts/type1/public/amsfonts/cm/cmmi8.pfb><c:/texlive/2026/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmmib10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/pub
-lic/amsfonts/cmextra/cmmib8.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/
-amsfonts/cm/cmr12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/c
-m/cmr6.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb>
-<c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texli
-ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/texlive/2026/te
-xmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb><c:/texlive/2026/texmf-
-dist/fonts/type1/public/cm-super/sfbi1200.pfb><c:/texlive/2026/texmf-dist/fonts
-/type1/public/cm-super/sfbx1200.pfb><c:/texlive/2026/texmf-dist/fonts/type1/pub
-lic/cm-super/sfbx1440.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-sup
-er/sfbx1728.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm060
-0.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb><c:/
-texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb><c:/texlive/20
-26/texmf-dist/fonts/type1/public/cm-super/sfrm1440.pfb><c:/texlive/2026/texmf-d
-ist/fonts/type1/public/cm-super/sfti1200.pfb>
-Output written on lab-1-main.pdf (26 pages, 951009 bytes).
+ype1/public/amsfonts/cm/cmr12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/publi
+c/amsfonts/cm/cmr6.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmr8.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.p
+fb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/tex
+live/2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb><c:/texlive
+/2026/texmf-dist/fonts/type1/public/cm-super/sfbi1200.pfb><c:/texlive/2026/texm
+f-dist/fonts/type1/public/cm-super/sfbx1200.pfb><c:/texlive/2026/texmf-dist/fon
+ts/type1/public/cm-super/sfbx1440.pfb><c:/texlive/2026/texmf-dist/fonts/type1/p
+ublic/cm-super/sfbx1728.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-s
+uper/sfrm0800.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1
+200.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1440.pfb><c
+:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfti1200.pfb><c:/texlive/
+2026/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
+Output written on lab-1-main.pdf (25 pages, 1029939 bytes).
 PDF statistics:
- 548 PDF objects out of 1000 (max. 8388607)
- 455 compressed objects within 5 object streams
- 147 named destinations out of 1000 (max. 500000)
- 294 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 498 PDF objects out of 1000 (max. 8388607)
+ 408 compressed objects within 5 object streams
+ 135 named destinations out of 1000 (max. 500000)
+ 251 words of extra memory for PDF output out of 10000 (max. 10000000)
 
