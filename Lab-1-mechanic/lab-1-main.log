@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.4.23)  15 DEC 2026 02:08
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.4.23)  15 DEC 2026 03:03
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -780,12 +780,13 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 57.
 
-<img/02_characteristics.png, id=208, 722.7pt x 270.90926pt>
-File: img/02_characteristics.png Graphic file (type png)
-<use img/02_characteristics.png>
-Package pdftex.def Info: img/02_characteristics.png  used on input line 100.
-(pdftex.def)             Requested size: 497.92325pt x 186.65062pt.
-) [4] [5 <./img/02_characteristics.png>]
+<img/02_characteristics_left.png, id=208, 386.54126pt x 270.90926pt>
+File: img/02_characteristics_left.png Graphic file (type png)
+<use img/02_characteristics_left.png>
+Package pdftex.def Info: img/02_characteristics_left.png  used on input line 10
+0.
+(pdftex.def)             Requested size: 497.92325pt x 348.97833pt.
+) [4] [5 <./img/02_characteristics_left.png>]
 \openout2 = `Пункт-2.aux'.
 
  (./Пункт-2.tex
@@ -815,155 +816,119 @@ Overfull \hbox (2.46362pt too wide) in paragraph at lines 36--37
 
 
 (./Проверка_численной_модели.tex
-<img/01_numerical_left.png, id=276, 359.69812pt x 260.172pt>
+<img/01_numerical_left.png, id=277, 359.69812pt x 260.172pt>
 File: img/01_numerical_left.png Graphic file (type png)
 <use img/01_numerical_left.png>
-Package pdftex.def Info: img/01_numerical_left.png  used on input line 28.
+Package pdftex.def Info: img/01_numerical_left.png  used on input line 37.
 (pdftex.def)             Requested size: 497.92325pt x 360.15723pt.
-
-Overfull \hbox (17.62482pt too wide) in paragraph at lines 28--29
-[][] 
- []
-
-
-LaTeX Warning: Command \cyrt invalid in math mode on input line 32.
-
-
-LaTeX Warning: Command \cyre invalid in math mode on input line 32.
-
-
-LaTeX Warning: Command \cyro invalid in math mode on input line 32.
-
-
-LaTeX Warning: Command \cyrr invalid in math mode on input line 32.
-
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-
-LaTeX Warning: Command \cyrt invalid in math mode on input line 33.
-
-
-LaTeX Warning: Command \cyre invalid in math mode on input line 33.
-
-
-LaTeX Warning: Command \cyro invalid in math mode on input line 33.
-
-
-LaTeX Warning: Command \cyrr invalid in math mode on input line 33.
-
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-
-LaTeX Warning: Command \cyrch invalid in math mode on input line 36.
-
-
-LaTeX Warning: Command \cyri invalid in math mode on input line 36.
-
-
-LaTeX Warning: Command \cyrs invalid in math mode on input line 36.
-
-
-LaTeX Warning: Command \cyrl invalid in math mode on input line 36.
-
-
-LaTeX Warning: Command \cyrch invalid in math mode on input line 38.
-
-
-LaTeX Warning: Command \cyri invalid in math mode on input line 38.
-
-
-LaTeX Warning: Command \cyrs invalid in math mode on input line 38.
-
-
-LaTeX Warning: Command \cyrl invalid in math mode on input line 38.
-
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-[10
+ [10
 
 
 
  <./img/01_numerical_left.png>]
-<img/02_invariants.png, id=284, 722.7pt x 256.45526pt>
+
+LaTeX Warning: Command \cyrch invalid in math mode on input line 51.
+
+
+LaTeX Warning: Command \cyri invalid in math mode on input line 51.
+
+
+LaTeX Warning: Command \cyrs invalid in math mode on input line 51.
+
+
+LaTeX Warning: Command \cyrl invalid in math mode on input line 51.
+
+
+LaTeX Warning: Command \cyrch invalid in math mode on input line 53.
+
+
+LaTeX Warning: Command \cyri invalid in math mode on input line 53.
+
+
+LaTeX Warning: Command \cyrs invalid in math mode on input line 53.
+
+
+LaTeX Warning: Command \cyrl invalid in math mode on input line 53.
+
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+
+LaTeX Warning: Command \cyrt invalid in math mode on input line 72.
+
+
+LaTeX Warning: Command \cyrr invalid in math mode on input line 72.
+
+Missing character: There is no � in font cmr8!
+Missing character: There is no � in font cmr8!
+<img/02_invariants.png, id=288, 722.7pt x 256.45526pt>
 File: img/02_invariants.png Graphic file (type png)
 <use img/02_invariants.png>
-Package pdftex.def Info: img/02_invariants.png  used on input line 47.
+Package pdftex.def Info: img/02_invariants.png  used on input line 86.
 (pdftex.def)             Requested size: 497.92325pt x 176.69212pt.
 
-Overfull \hbox (17.62482pt too wide) in paragraph at lines 47--48
-[][] 
- []
+LaTeX Warning: Command \cyrt invalid in math mode on input line 96.
 
 
-LaTeX Warning: Command \cyrt invalid in math mode on input line 53.
-
-
-LaTeX Warning: Command \cyrr invalid in math mode on input line 53.
+LaTeX Warning: Command \cyrr invalid in math mode on input line 96.
 
 Missing character: There is no � in font cmr8!
 Missing character: There is no � in font cmr8!
-
-LaTeX Warning: Command \cyrt invalid in math mode on input line 60.
-
-
-LaTeX Warning: Command \cyrr invalid in math mode on input line 60.
-
-Missing character: There is no � in font cmr8!
-Missing character: There is no � in font cmr8!
-) [11 <./img/02_invariants.png>]
+) [11 <./img/02_invariants.png>] [12]
 \openout2 = `Пункт-4.aux'.
 
  (./Пункт-4.tex
-<img/closing.png, id=294, 722.7pt x 270.90926pt>
-File: img/closing.png Graphic file (type png)
-<use img/closing.png>
-Package pdftex.def Info: img/closing.png  used on input line 13.
-(pdftex.def)             Requested size: 497.92325pt x 186.65062pt.
-) [12
+Overfull \hbox (0.5595pt too wide) in paragraph at lines 17--23
+\T2A/cmr/m/n/12 ��� ��-��-��-��-���-��� ����-�� ��-��-��-��-�� ���� ����-���-��
+� ���� $\OML/cmm/m/it/12 []$ \T2A/cmr/m/n/12 ��� ���-��-��-���-��� ������-
+ []
+
+<img/valves.png, id=304, 722.7pt x 252.73851pt>
+File: img/valves.png Graphic file (type png)
+<use img/valves.png>
+Package pdftex.def Info: img/valves.png  used on input line 26.
+(pdftex.def)             Requested size: 497.92325pt x 174.13136pt.
+) [13
 
 
 
- <./img/closing.png>]
+ <./img/valves.png>]
 \openout2 = `Пункт-5.aux'.
 
-
-(./Пункт-5.tex
-<img/vessel.png, id=305, 722.7pt x 249.02177pt>
+ (./Пункт-5.tex
+<img/vessel.png, id=314, 722.7pt x 249.02177pt>
 File: img/vessel.png Graphic file (type png)
 <use img/vessel.png>
 Package pdftex.def Info: img/vessel.png  used on input line 9.
 (pdftex.def)             Requested size: 348.54475pt x 120.09904pt.
-) [13
+) [14
 
 
 
  <./img/vessel.png>]
 \openout2 = `Исследование-1.aux'.
 
- (./Исследование-1.tex
-<img/fronts.png, id=313, 722.7pt x 242.00125pt>
+
+(./Исследование-1.tex
+<img/fronts.png, id=322, 722.7pt x 242.00125pt>
 File: img/fronts.png Graphic file (type png)
 <use img/fronts.png>
 Package pdftex.def Info: img/fronts.png  used on input line 11.
 (pdftex.def)             Requested size: 497.92325pt x 166.73361pt.
-) [14
+) [15
 
 
 
- <./img/fronts.png>] [15]
+ <./img/fronts.png>]
 \openout2 = `Исследование-2.aux'.
 
- (./Исследование-2.tex [16
+
+(./Исследование-2.tex [16
 
 
 
@@ -974,7 +939,7 @@ m/m/it/12 x[]; x[]; x[]; x[]$ \T2A/cmr/m/n/12 ��� $\OML/cmm/m/it/12 x[]$ \T2A/c
 mr/m/n/12 � $\OML/cmm/m/it/12 x[]; x[]; x[]; x[]$
  []
 
-<img/05_numerical_right.png, id=334, 360.11108pt x 260.172pt>
+<img/05_numerical_right.png, id=340, 360.11108pt x 260.172pt>
 File: img/05_numerical_right.png Graphic file (type png)
 <use img/05_numerical_right.png>
 Package pdftex.def Info: img/05_numerical_right.png  used on input line 52.
@@ -1045,9 +1010,16 @@ Overfull \hbox (68.54607pt too wide) in paragraph at lines 104--116
  [][] 
  []
 
-[23] [24]) [25] (./lab-1-main.aux (./Пункт-1.aux) (./Пункт-2.aux)
-(./Пункт-3.aux) (./Проверка_численной_модели.aux)
-(./Пункт-4.aux) (./Пункт-5.aux) (./Исследование-1.aux)
+[23]
+<img/closing.png, id=412, 722.7pt x 270.90926pt>
+File: img/closing.png Graphic file (type png)
+<use img/closing.png>
+Package pdftex.def Info: img/closing.png  used on input line 131.
+(pdftex.def)             Requested size: 497.92325pt x 186.65062pt.
+ [24]) [25 <./img/closing.png>] (./lab-1-main.aux (./Пункт-1.aux)
+(./Пункт-2.aux) (./Пункт-3.aux)
+(./Проверка_численной_модели.aux) (./Пункт-4.aux)
+(./Пункт-5.aux) (./Исследование-1.aux)
 (./Исследование-2.aux) (./Исследование-3.aux)
 (./Исследование-4.aux) (./Обезразмеривание.aux)
 (./programm-report.aux))
@@ -1056,13 +1028,13 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
  ***********
 Package rerunfilecheck Info: File `lab-1-main.out' has not changed.
-(rerunfilecheck)             Checksum: 9B373B55FAA0D12ED1DE30B4049509F2;12894.
+(rerunfilecheck)             Checksum: F49C4322005E865B5264986E81D23EC1;12835.
  ) 
 Here is how much of TeX's memory you used:
- 14191 strings out of 467349
- 221916 string characters out of 5419862
- 667929 words of memory out of 5000000
- 42867 multiletter control sequences out of 15000+600000
+ 14204 strings out of 467349
+ 222178 string characters out of 5419862
+ 669593 words of memory out of 5000000
+ 42877 multiletter control sequences out of 15000+600000
  646895 words of font info for 91 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,12n,79p,1624b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1073,20 +1045,22 @@ st/fonts/type1/public/amsfonts/cm/cmmi8.pfb><c:/texlive/2026/texmf-dist/fonts/t
 ype1/public/amsfonts/cm/cmmib10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/pub
 lic/amsfonts/cmextra/cmmib8.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/
 amsfonts/cm/cmr12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/c
-m/cmr8.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pf
-b><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/texl
-ive/2026/texmf-dist/fonts/type1/public/cm-super/sfbi1200.pfb><c:/texlive/2026/t
-exmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb><c:/texlive/2026/texmf-dist/
-fonts/type1/public/cm-super/sfbx1440.pfb><c:/texlive/2026/texmf-dist/fonts/type
-1/public/cm-super/sfbx1728.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/c
-m-super/sfrm0600.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sf
-rm0800.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb
-><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1440.pfb><c:/texli
-ve/2026/texmf-dist/fonts/type1/public/cm-super/sfti1200.pfb>
-Output written on lab-1-main.pdf (26 pages, 931162 bytes).
+m/cmr6.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb>
+<c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texli
+ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/texlive/2026/te
+xmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb><c:/texlive/2026/texmf-
+dist/fonts/type1/public/cm-super/sfbi1200.pfb><c:/texlive/2026/texmf-dist/fonts
+/type1/public/cm-super/sfbx1200.pfb><c:/texlive/2026/texmf-dist/fonts/type1/pub
+lic/cm-super/sfbx1440.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-sup
+er/sfbx1728.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm060
+0.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb><c:/
+texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb><c:/texlive/20
+26/texmf-dist/fonts/type1/public/cm-super/sfrm1440.pfb><c:/texlive/2026/texmf-d
+ist/fonts/type1/public/cm-super/sfti1200.pfb>
+Output written on lab-1-main.pdf (26 pages, 951009 bytes).
 PDF statistics:
- 526 PDF objects out of 1000 (max. 8388607)
- 439 compressed objects within 5 object streams
- 144 named destinations out of 1000 (max. 500000)
- 289 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 548 PDF objects out of 1000 (max. 8388607)
+ 455 compressed objects within 5 object streams
+ 147 named destinations out of 1000 (max. 500000)
+ 294 words of extra memory for PDF output out of 10000 (max. 10000000)
 

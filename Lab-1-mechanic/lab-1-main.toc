@@ -14,11 +14,11 @@
 \contentsline {subsection}{\numberline {3.2}Узел с воздушным колпаком перед краном}{8}{subsection.3.2}%
 \contentsline {section}{\numberline {4}Проверка численной модели}{10}{section.4}%
 \contentsline {paragraph}{Порядок сходимости.}{10}{section*.5}%
-\contentsline {paragraph}{Скачок давления и период колебаний.}{10}{section*.6}%
+\contentsline {paragraph}{Скачок давления и период колебаний.}{11}{section*.6}%
 \contentsline {paragraph}{Сохранение энергии.}{11}{section*.7}%
-\contentsline {section}{\numberline {5}Оптимизация закона закрытия крана}{12}{section.5}%
-\contentsline {section}{\numberline {6}Поиск минимального объёма воздушного колпака}{13}{section.6}%
-\contentsline {section}{\numberline {7}Исследование 1: Сравнение фронта волны в трёх схемах}{14}{section.7}%
+\contentsline {section}{\numberline {5}Оптимизация закона закрытия крана}{13}{section.5}%
+\contentsline {section}{\numberline {6}Поиск минимального объёма воздушного колпака}{14}{section.6}%
+\contentsline {section}{\numberline {7}Исследование 1: Сравнение фронта волны в трёх схемах}{15}{section.7}%
 \contentsline {section}{\numberline {8}Исследовани 2: Расчёт составного трубопровода из разнородных материалов}{16}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Невозможность соблюдения единичного числа Куранта и интерполяция на характеристиках}{16}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Влияние степени интерполяции и шага сетки на численное размывание}{16}{subsection.8.2}%
@@ -37,5 +37,5 @@
 \contentsline {section}{\numberline {14}Верификация и результаты численных экспериментов}{24}{section.14}%
 \contentsline {subsection}{\numberline {14.1}Обязательные проверки корректности}{24}{subsection.14.1}%
 \contentsline {subsection}{\numberline {14.2}Сравнение схем и составная труба из разных материалов}{24}{subsection.14.2}%
-\contentsline {subsection}{\numberline {14.3}Влияние материала трубы и времени закрытия крана}{24}{subsection.14.3}%
-\contentsline {section}{Выводы}{25}{section*.11}%
+\contentsline {subsection}{\numberline {14.3}Влияние времени и способа закрытия крана.}{24}{subsection.14.3}%
+\contentsline {section}{Выводы}{24}{section*.11}%
